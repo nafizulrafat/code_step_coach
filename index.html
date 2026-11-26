@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Step Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* MOOD (asked for): dark neon, purple glow, glass cards, glowing gradient buttons, a radial menu and a mascot that lights up.
+   VOICE: a patient tutor with a premium tool's polish. Short words a 16-year-old reads at a glance.
+   IDEA: a metro line. Your program and your lesson are both journeys of stops you move along.
+   PICTURE: a real-looking dark code editor with a glowing "next stop" line, beside a lesson card or a memory drawing.
+   COLOUR and TYPE: soft white / night #0b0e13; metro blue leads, amber = next, green = done, red = error. Figtree + JetBrains Mono.
+   LAYOUT: top bar, short intro, then code + run on the left, Learn/Watch tabs on the right. Stacks under 980px. */
+:root{color-scheme:dark;
+--bg:#0a0614;--surface:rgb(255 255 255/.045);--surface2:rgb(255 255 255/.07);--solid:#151024;
+--ink:#f1ecff;--mute:#a59bc4;--line:rgb(190 160 255/.16);
+--blue:#a26bff;--blueSoft:rgb(162 107 255/.14);--onBlue:#fff;
+--grad:linear-gradient(135deg,#7c4dff 0%,#c13cff 55%,#ff4fd8 100%);--glow:0 0 0 1px rgb(200 150 255/.35),0 8px 30px -6px rgb(170 80 255/.65);
+--amber:#ffc53d;--amberInk:#ffd36e;--amberSoft:rgb(255 197 61/.14);
+--green:#2ef59a;--greenSoft:rgb(46 245 154/.12);--red:#ff5c7a;--redSoft:rgb(255 92 122/.14);
+--s1:#9b7bff;--s2:#ff7ad9;--s3:#2ef5c4;--s4:#ffc53d;--s5:#5cc8ff;--s6:#7dff6b;
+--shadow:0 1px 0 rgb(255 255 255/.05) inset,0 20px 50px -24px rgb(0 0 0/.8);
+--codeBg:#0b0815;--codeInk:#ece6ff;--codeMute:#6b5f8c;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"Plus Jakarta Sans",Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+button:hover,select:hover{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{background:var(--blue);border-color:var(--blue);color:var(--onBlue)}
+.primary:hover{background:color-mix(in srgb,var(--blue) 88%,#000);border-color:transparent}
+.ghost{background:transparent;border-color:transparent;color:var(--mute)}
+.ghost:hover{color:var(--ink);background:var(--surface2)}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand svg{width:30px;height:30px}
+.top .sp{flex:1}
+/* intro */
+.intro{padding-top:28px;padding-bottom:18px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.lead{color:var(--mute);margin:0;max-width:68ch;font-size:17px}
+.how{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.how span{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.how i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blueSoft);color:var(--blue)}
+.how i svg{width:15px;height:15px}
+/* workspace */
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-bottom:40px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .sp{flex:1}
+h2{font-size:18px;margin:0;font-weight:800}
+h3{font-size:20px;line-height:1.25;margin:0;font-weight:800}
+.note{font-size:14px;color:var(--mute);margin:0}
+.tag{font:500 12px var(--sans);color:var(--mute)}
+/* editor */
+.ed{display:flex;background:var(--codeBg);border-radius:14px;height:420px;overflow:hidden;margin-top:12px;border:1px solid #1f2733}
+.gut{font:14px/1.65 var(--mono);color:var(--codeMute);text-align:right;padding:12px 10px 12px 12px;user-select:none;overflow:hidden;white-space:pre;min-width:3.2em;border-right:1px solid #1f2733}
+.edin{position:relative;flex:1;overflow:hidden}
+.edin pre,.edin textarea{position:absolute;inset:0;margin:0;padding:12px 14px;font:14px/1.65 var(--mono);white-space:pre;overflow:auto;tab-size:4;border:0}
+.edin pre{color:var(--codeInk);pointer-events:none}
+.edin textarea{color:transparent;caret-color:#fff;background:transparent;resize:none;outline:none}
+.edin textarea::selection{background:#2f6fff66}
+.edin textarea:focus-visible{outline:none}
+.ed:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 45%,transparent)}
+.view{font:14px/1.65 var(--mono);overflow:auto;height:420px;background:var(--codeBg);color:var(--codeInk);border-radius:14px;padding:12px 0;margin-top:12px;border:1px solid #1f2733}
+.ln{display:flex;white-space:pre;padding-right:14px;border-left:3px solid transparent}
+.ln .n{width:3.2em;flex:none;text-align:right;padding-right:12px;color:var(--codeMute)}
+.ln.next{background:rgb(255 180 0/.16);border-left-color:var(--amber)}
+.ln.next .n{color:var(--amber)}
+.ln.prev{background:rgb(47 208 138/.10);border-left-color:#2fd08a}
+.ln.err{background:rgb(255 90 82/.18);border-left-color:#ff5a52}
+.k{color:#7aa7ff}.s{color:#5fd69b}.c{color:#6e7a8a;font-style:italic}.num{color:#ffb46b}
+details.inp{margin-top:10px}
+details.inp summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:6px 0;list-style:none}
+details.inp summary::before{content:"+ ";}
+details.inp[open] summary::before{content:"– "}
+.stdin{width:100%;height:64px;font:14px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface2);resize:vertical}
+.runbar{margin-top:12px}
+#lang{max-width:210px}#ex{max-width:130px}
+.status{font-size:14px;color:var(--mute)}
+/* run card */
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stepper button{padding:0 12px}
+input[type=range]{flex:1 1 180px;-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:var(--surface);border:6px solid var(--blue);box-shadow:0 2px 6px rgb(0 0 0/.2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--surface);border:6px solid var(--blue)}
+.say{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;background:var(--surface2);border-radius:14px}
+.say .count{font-weight:800;white-space:nowrap}
+.say p{margin:0}
+.say code,.msg code,.fb code,.explain code{font:13px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.outhd{margin-top:14px}
+pre.out{font:14px/1.5 var(--mono);background:var(--codeBg);color:var(--codeInk);border-radius:12px;padding:12px;margin:8px 0 0;min-height:64px;max-height:200px;overflow:auto;white-space:pre-wrap}
+pre.out:empty::before{content:"Nothing printed yet";color:var(--codeMute)}
+.term{display:flex;gap:8px;align-items:center;background:var(--codeBg);border-radius:0 0 12px 12px;padding:8px 10px 10px;margin-top:-6px;border-top:1px dashed #2a3442}
+.term .pr{color:var(--amber);font:600 15px var(--mono)}
+.term input{flex:1;min-height:40px;background:#161c26;border:1px solid #2a3442;border-radius:8px;color:#e6edf3;font:15px var(--mono);padding:0 10px}
+.term input:focus{outline:2px solid var(--amber);outline-offset:1px}
+.term button{min-height:40px}
+.waiting pre.out{border-radius:12px 12px 0 0;box-shadow:0 0 0 2px var(--amber)}
+.pillbtn{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
+.welcome{text-align:center}.welcome svg{width:72px;height:72px}.welcome ul{text-align:left;margin:14px auto;max-width:360px;padding-left:20px}.welcome li{margin:4px 0}
+.imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.imgs img{max-width:100%;max-height:280px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.errbox{margin-top:10px;background:var(--redSoft);border-radius:14px;padding:12px 14px;border-left:4px solid var(--red)}
+.errbox b{color:var(--red)}.errbox p{margin:6px 0 0}
+.aiflag{font-size:13px;background:var(--amberSoft);color:var(--amberInk);border-radius:999px;padding:4px 10px;font-weight:600}
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;background:var(--surface2);border-radius:14px;scrollbar-width:none}
+.tabs .grp{font-size:11px;font-weight:600;color:var(--mute);align-self:center;padding:0 6px 0 8px;white-space:nowrap}
+.tabs button{border:0;background:transparent;min-height:40px;border-radius:10px;padding:0 10px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;color:var(--mute);flex:none}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(16 24 40/.12)}
+.tabs .div{width:1px;background:var(--line);margin:6px 4px;flex:none}
+.pane{margin-top:14px;min-height:520px}
+.pane.scroll{height:560px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.pane.scroll>.note{padding:16px}
+.empty{display:grid;place-items:center;text-align:center;gap:6px;padding:40px 16px;color:var(--mute)}
+.empty svg{width:72px;height:72px}
+/* lesson */
+.drop{border:2px dashed color-mix(in srgb,var(--blue) 45%,var(--line));border-radius:18px;padding:26px 18px;text-align:center;background:var(--blueSoft);transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--surface))}
+.drop svg.art{width:120px;height:86px;display:block;margin:0 auto 8px}
+.drop h3{font-size:22px}
+.drop p{margin:6px auto 14px;max-width:44ch;color:var(--mute)}
+.filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+.filebtn:hover{background:color-mix(in srgb,var(--blue) 88%,#000)}
+.thumb{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px}
+.thumb img{height:72px;max-width:160px;object-fit:cover;border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0 10px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ta{width:100%;min-height:90px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface);resize:vertical;font-size:16px}
+.track{display:flex;align-items:center;margin:4px 0 14px}
+.track i{flex:1;height:4px;background:var(--line)}
+.track i.on{background:var(--green)}
+.track b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:3px solid var(--line);background:var(--surface);color:var(--mute);flex:none}
+.track b.done{background:var(--green);border-color:var(--green);color:#fff}
+.track b.cur{border-color:var(--amber);color:var(--ink);box-shadow:0 0 0 4px var(--amberSoft)}
+details.prob{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface2)}
+details.prob summary{cursor:pointer;font-weight:600}
+details.prob p{margin:8px 0 0;white-space:pre-wrap}
+.stepcard{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--surface)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);margin:0 0 4px}
+.explain{margin-top:14px;background:var(--blueSoft);border-radius:14px;padding:14px 16px}
+.explain h4,.turn h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.explain p{margin:0 0 8px}
+.mini{font:13px/1.55 var(--mono);background:var(--codeBg);color:var(--codeInk);border-radius:10px;padding:10px 12px;margin:8px 0 0;overflow-x:auto;white-space:pre}
+.linkbtn{background:none;border:0;min-height:36px;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.turn{margin-top:14px;border-left:4px solid var(--amber);padding:4px 0 4px 14px}
+.turn p{margin:0}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;animation:rise .25s ease-out}
+.fb.good{background:var(--greenSoft)}.fb.try{background:var(--amberSoft)}.fb.hint{background:var(--surface2)}
+.fb p{margin:0 0 6px}.fb b.t{display:block;margin-bottom:4px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.done{text-align:center;padding:26px 10px}
+.done svg{width:84px;height:84px}
+.done ul{text-align:left;max-width:440px;margin:14px auto;padding-left:20px}
+.think{display:inline-flex;gap:4px;vertical-align:middle}.think i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3;animation:blink 1s infinite}.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:1}}
+/* coach */
+.chat{display:flex;flex-direction:column;gap:10px;overflow:auto;height:360px;padding:4px 2px}
+.msg{padding:10px 14px;border-radius:16px;max-width:90%;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.msg.me code{background:transparent;border-color:#fff8;color:#fff}
+.msg.ai{align-self:flex-start;background:var(--surface2);border-bottom-left-radius:6px}
+.msg pre{font:13px/1.5 var(--mono);background:var(--codeBg);color:var(--codeInk);padding:10px;border-radius:10px;overflow-x:auto;white-space:pre}
+.msg img{max-width:200px;max-height:150px;border-radius:10px;display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px;font-weight:600}
+.ask{display:flex;gap:8px;align-items:flex-end}
+.ask textarea{flex:1;border:1px solid var(--line);border-radius:14px;height:56px;padding:10px 12px;background:var(--surface);resize:none;font-size:16px}
+.iconbtn{width:44px;padding:0;display:grid;place-items:center}
+.attach{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}
+.attach img{height:40px;border-radius:6px;border:1px solid var(--line)}
+/* practice / tables */
+.pcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2);margin:10px 0}
+.pcard p{margin:4px 0}
+.hintx{border-left:4px solid var(--amber);padding:6px 10px;margin:8px 0;background:var(--amberSoft);border-radius:0 10px 10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-family:var(--mono)}
+th{font-family:var(--sans);color:var(--mute);font-weight:600}
+.ok{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}
+/* memory picture & charts */
+svg.mem text{font:12px var(--mono);fill:var(--ink)}
+svg.mem .bx{fill:var(--surface);stroke:var(--line)}
+svg.mem .hd{fill:var(--surface2);stroke:var(--line)}
+svg.mem .top{stroke:var(--blue);stroke-width:2}
+svg.mem .chg{fill:var(--amberSoft)}
+svg.mem .lbl{fill:var(--mute);font-family:var(--sans);font-size:12px}
+svg.mem .ttl{font:600 13px var(--sans);fill:var(--ink)}
+svg.mem .arr{fill:none;stroke:var(--blue);stroke-width:1.6}
+svg.mem .dot{fill:var(--blue)}
+svg.mem .ptr{fill:var(--amberInk);font:600 11px var(--mono)}
+svg.mem .str{fill:var(--green)}
+.frames{display:flex;flex-direction:column;gap:10px;padding:12px}
+.frame{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.frame.top{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.frame h3{margin:0 0 6px;font-size:14px}
+.var{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px dashed var(--line);font:14px var(--mono)}
+.var:first-of-type{border-top:0}
+.var .nm{flex:none;min-width:5em;font-weight:600}
+.var.chg .nm{color:var(--amberInk)}
+.box{display:inline-flex;flex-wrap:wrap;gap:2px}
+.cell{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--surface)}
+.cell sub{font-size:10px;color:var(--mute)}
+.chartwrap{padding:14px;display:flex;flex-direction:column;gap:10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bars{display:flex;align-items:stretch;gap:2px;height:170px;border-bottom:1px solid var(--mute)}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative}
+.bcol i{display:block;background:var(--s1);border-radius:4px 4px 0 0;min-height:1px;transition:height .25s}
+.bcol.on i{background:var(--s2)}
+.bcol.neg i{opacity:.55}
+.blab{display:flex;gap:2px}.blab span{flex:1;text-align:center;font:11px var(--mono);color:var(--mute);overflow:hidden;white-space:nowrap}
+.blab.p span{color:var(--amberInk);font-weight:600}
+.fig{position:relative;height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:11px var(--sans);fill:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{min-height:34px;font-size:13px;border-radius:999px;padding:0 10px;display:inline-flex;gap:6px;align-items:center}
+.keys button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.keys button[aria-pressed=false]{opacity:.45}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--sans);padding:6px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+/* settings */
+.scrim{position:fixed;inset:0;background:rgb(10 14 20/.45);display:grid;place-items:center;z-index:20;padding:16px}
+.sheet{background:var(--surface);border-radius:20px;box-shadow:0 30px 80px -20px rgb(0 0 0/.5);width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px}
+.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.field label{font-weight:600;font-size:14px}
+.field input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface2);font-size:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--surface2)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.pill.on i{background:var(--green)}
+.tabcard{container-type:inline-size}
+@container (max-width:680px){.tabs .ic{display:none}.tabs button{padding:0 9px}}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}.ed,.view{height:340px}.pane.scroll{height:460px}.pane{min-height:0}}
+@media(max-width:600px){h1{font-size:30px}.brand span{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-family:var(--sans);color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== neon layer ===== */
+body{background:radial-gradient(900px 600px at 85% -10%,rgb(140 60 255/.35),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgb(255 60 200/.16),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgb(90 40 220/.28),transparent 60%),var(--bg);background-attachment:fixed;padding-bottom:120px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgb(255 255 255/.05) 1px,transparent 1px);background-size:26px 26px;mask:linear-gradient(#000,transparent 70%);z-index:-1}
+.card{background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.025));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px}
+button,select{background:rgb(255 255 255/.05);border-color:var(--line);border-radius:999px;color:var(--ink)}
+select option{background:var(--solid);color:var(--ink)}
+button:hover,select:hover{border-color:rgb(200 150 255/.55);background:rgb(255 255 255/.08)}
+.primary{background:var(--grad);border:0;color:#fff;box-shadow:var(--glow)}
+.primary:hover{background:var(--grad);filter:brightness(1.12);box-shadow:0 0 0 1px rgb(220 170 255/.5),0 10px 36px -4px rgb(190 90 255/.85)}
+.ghost{background:transparent;border-color:transparent}
+.top{background:rgb(10 6 20/.6);border-bottom-color:var(--line)}
+.brand svg rect{fill:url(#gBrand)}
+h1{font-family:var(--sans);font-size:clamp(34px,5vw,62px);line-height:1.02;letter-spacing:-.03em}
+h1 .gl{background:linear-gradient(90deg,#b388ff,#ff6ad5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgb(200 90 255/.45))}
+h2,h3{font-family:var(--sans)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.tagline{display:inline-block;transform:rotate(-3deg);background:var(--grad);color:#fff;font:700 14px var(--sans);padding:6px 16px;border-radius:999px;box-shadow:var(--glow);margin-bottom:14px}
+.how span{background:rgb(255 255 255/.05);border-color:var(--line);box-shadow:none;backdrop-filter:blur(8px)}
+.how i{background:var(--grad);color:#fff;box-shadow:0 0 14px rgb(190 90 255/.6)}
+.mascot{position:relative;height:300px;user-select:none;-webkit-user-select:none}
+.mascot svg{width:100%;height:100%;overflow:visible}
+.mascot .cone,.mascot .glow{opacity:0;transition:opacity .35s}
+.lights .mascot .cone{opacity:1}
+.mascot .glow{fill:#ffd25a;filter:blur(14px)}
+.lights .mascot .glow{opacity:.9}
+.mascot .wire{stroke:var(--mute)}
+.mascot .shade{fill:#1d1630;stroke:rgb(200 160 255/.25);stroke-width:1.5}
+.lights .mascot .shade{fill:#17121f;stroke:none}
+.mascot .bulbx{fill:#4a4166;transition:fill .25s}
+.lights .mascot .bulbx{fill:url(#bulbG)}
+.mascot .eyeOff{stroke:#8d80b5}.mascot .eyeOn{opacity:0;fill:#fff;stroke:#fff}
+.lights .mascot .eyeOn{opacity:1}.lights .mascot .eyeOff{opacity:0}
+.mascot .cordp{stroke:var(--mute)}
+.mascot .knob{fill:#d9cff5;stroke:rgb(0 0 0/.25)}
+.lights .mascot .knob{fill:#17121f;stroke:none}
+.mascot .handle{cursor:grab;touch-action:none;outline:none}
+.mascot .handle:active{cursor:grabbing}
+.mascot .handle:focus-visible .knob{stroke:#c77dff;stroke-width:3}
+.mascot .hintTxt{font:500 13px var(--sans);fill:var(--mute)}.mascot .lampName{font-weight:700;fill:var(--ink)}
+.mascot .screen{fill:rgb(255 255 255/.04);stroke:var(--line)}
+.lights .mascot .screen{fill:#fff;stroke:rgb(124 58 237/.25)}
+.mascot .ln1{stroke:rgb(255 255 255/.15)}.lights .mascot .ln1{stroke:rgb(124 58 237/.4)}
+.pill{background:rgb(255 255 255/.06);border:1px solid var(--line)}
+.pill.on{border-color:rgb(46 245 154/.5);box-shadow:0 0 18px -4px rgb(46 245 154/.7)}
+.pill.on i{box-shadow:0 0 8px var(--green)}
+.ed,.view{border:1px solid rgb(190 140 255/.25);box-shadow:0 0 0 1px rgb(0 0 0/.4),0 20px 60px -30px rgb(150 70 255/.6)}
+.ed:focus-within{box-shadow:0 0 0 2px rgb(190 120 255/.6),0 0 40px -6px rgb(170 80 255/.6)}
+.gut,.ln .n{color:#5e5380}
+.ln.next{background:linear-gradient(90deg,rgb(190 110 255/.28),rgb(190 110 255/.06));border-left-color:#c77dff;box-shadow:inset 0 0 20px rgb(190 110 255/.15)}
+.ln.next .n{color:#d6a8ff}
+.ln.prev{background:rgb(46 245 154/.08);border-left-color:var(--green)}
+.k{color:#c792ff}.s{color:#7dffb4}.num{color:#ffb86b}.c{color:#6b5f8c}
+.tabs{background:rgb(255 255 255/.04);border:1px solid var(--line);border-radius:999px}
+.tabs button{border-radius:999px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.pane.scroll{background:rgb(0 0 0/.18);border-color:var(--line)}
+pre.out{border:1px solid var(--line)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#c13cff var(--p,0%),rgb(255 255 255/.12) var(--p,0%))}
+input[type=range]::-moz-range-track{background:linear-gradient(90deg,#c13cff var(--p,0%),rgb(255 255 255/.12) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{background:#fff;border:5px solid #c13cff;box-shadow:0 0 16px rgb(200 80 255/.9)}
+input[type=range]::-moz-range-thumb{background:#fff;border:5px solid #c13cff}
+.say{background:rgb(255 255 255/.04);border:1px solid var(--line)}
+.drop{background:rgb(162 107 255/.07);border-color:rgb(190 140 255/.4)}
+.drop.over{background:rgb(162 107 255/.16);border-color:#c77dff;box-shadow:0 0 40px -10px rgb(190 90 255/.8)}
+.filebtn{background:var(--grad);box-shadow:var(--glow)}
+.filebtn:hover{background:var(--grad);filter:brightness(1.12)}
+.explain{background:rgb(162 107 255/.1);border:1px solid rgb(190 140 255/.2)}
+.stepcard{background:rgb(255 255 255/.03)}
+.track b{background:var(--solid)}
+.track b.cur{border-color:#c77dff;box-shadow:0 0 0 4px rgb(199 125 255/.2),0 0 18px rgb(199 125 255/.6)}
+.track b.done{box-shadow:0 0 14px rgb(46 245 154/.6)}
+.msg.me{background:var(--grad);box-shadow:var(--glow)}
+.msg.ai{background:rgb(255 255 255/.06);border:1px solid var(--line)}
+.ask textarea,.ta,.stdin,.field input{background:rgb(255 255 255/.04);border-color:var(--line)}
+.sheet{background:#140e24;border:1px solid var(--line);box-shadow:0 0 0 1px rgb(200 150 255/.15),0 40px 120px -30px rgb(150 60 255/.6)}
+.scrim{background:rgb(5 2 12/.6);backdrop-filter:blur(6px)}
+svg.mem .bx{fill:#151024}svg.mem .hd{fill:#1e1733}svg.mem text{fill:var(--ink)}
+.term{border-top-color:var(--line)}.term input{background:#160f26;border-color:var(--line)}
+.waiting pre.out{box-shadow:0 0 0 2px #c77dff,0 0 30px -6px rgb(199 125 255/.8)}
+.term .pr{color:#d6a8ff}
+
+/* ===== lights on (pull the lamp cord) ===== */
+:root.lights{color-scheme:light;--bg:#f7f4ff;--surface:rgb(255 255 255/.8);--surface2:rgb(110 60 220/.06);--solid:#ffffff;
+--ink:#1a1230;--mute:#655c80;--line:rgb(110 60 220/.16);--blue:#7c3aed;--blueSoft:rgb(124 58 237/.09);
+--glow:0 0 0 1px rgb(150 90 255/.25),0 8px 24px -8px rgb(150 70 255/.45);
+--amberInk:#8a5a00;--amberSoft:rgb(255 180 0/.16);--green:#00a86b;--greenSoft:rgb(0 168 107/.1);--red:#e11d48;--redSoft:rgb(225 29 72/.08);
+--s1:#7c4dff;--s2:#ff4fa8;--s3:#00b894;--s4:#e09a00;--s5:#2f8cff;--s6:#2aa52a;--shadow:0 1px 2px rgb(40 20 90/.06),0 20px 50px -28px rgb(60 30 140/.35)}
+body,.card,.top,.dock nav,.tabs,.sheet{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s}
+.lights body{background:radial-gradient(900px 600px at 85% -10%,rgb(255 214 90/.28),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgb(255 120 220/.14),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgb(160 120 255/.18),transparent 60%),var(--bg)}
+.lights body::before{background-image:radial-gradient(rgb(60 30 140/.08) 1px,transparent 1px)}
+.lights .card{background:rgb(255 255 255/.78)}
+.lights .top{background:rgb(247 244 255/.75)}
+.lights button,.lights select{background:#fff}
+.lights .primary,.lights .filebtn,.lights .tabs button[aria-selected=true],.lights .msg.me{background:var(--grad)}
+.lights .ghost{background:transparent}
+.lights .tabs{background:rgb(110 60 220/.06)}
+.lights .pane.scroll{background:#fff}
+.lights .dock nav{background:rgb(255 255 255/.8);border-color:rgb(124 58 237/.3)}
+.lights .dock nav>button[aria-current=true]{color:#7c3aed}
+.lights .fab{box-shadow:0 0 0 6px var(--bg),0 0 30px rgb(190 80 255/.6)}
+.lights .sheet{background:#fff}
+.lights svg.mem .bx{fill:#fff}.lights svg.mem .hd{fill:#f1ecff}
+.lights .pill.on{border-color:rgb(0 168 107/.45);box-shadow:none}
+.lights h1 .gl{filter:none;background:linear-gradient(90deg,#7c3aed,#e0369c);-webkit-background-clip:text;background-clip:text}
+.lights .how span{background:#fff}
+.lights .drop{background:rgb(124 58 237/.05)}
+.lights .explain{background:rgb(124 58 237/.07)}
+.lights .orb span{color:#2a1a55;text-shadow:none}
+.lights .dockScrim{background:rgb(240 235 255/.5)}
+.lights .scrim{background:rgb(240 235 255/.55)}
+/* bottom glass nav + radial menu */
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:15;width:min(460px,calc(100% - 24px))}
+.dock nav{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;height:68px;border-radius:24px;background:rgb(20 12 38/.72);border:1px solid rgb(200 150 255/.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgb(0 0 0/.4),0 0 40px -10px rgb(170 80 255/.7)}
+.dock nav>button{border:0;background:transparent;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);border-radius:16px;padding:0}
+.dock nav>button svg{width:22px;height:22px}
+.dock nav>button[aria-current=true]{color:#e2c4ff}
+.dock nav>button[aria-current=true] svg{filter:drop-shadow(0 0 8px rgb(200 140 255/.9))}
+.dock .bar{position:absolute;left:50%;bottom:6px;width:96px;height:4px;border-radius:2px;background:var(--grad);transform:translateX(-50%);opacity:.8}
+.fab{position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px rgb(10 6 20/.9),0 0 34px rgb(190 80 255/.9);z-index:2;padding:0}
+.fab svg{width:28px;height:28px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.dock.open .fab svg{transform:rotate(135deg)}
+.fab:hover{background:var(--grad);filter:brightness(1.1)}
+.orb{position:absolute;left:50%;top:6px;width:58px;height:58px;margin-left:-29px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#c99bff,#8b3dff 60%,#5d1fd1);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px rgb(255 255 255/.25) inset,0 0 26px rgb(170 80 255/.85);opacity:0;pointer-events:none;transform:translate(0,0) scale(.3);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s}
+.orb svg{width:22px;height:22px}
+.orb span{position:absolute;top:62px;font:600 12px var(--sans);color:#e9dcff;white-space:nowrap;text-shadow:0 1px 6px #000}
+.dock.open .orb{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y)) scale(1)}
+.dock.open .orb:nth-of-type(2){transition-delay:.04s}.dock.open .orb:nth-of-type(3){transition-delay:.08s}.dock.open .orb:nth-of-type(4){transition-delay:.12s}
+.orb:hover{background:radial-gradient(circle at 35% 30%,#e0c2ff,#a35cff 60%,#6a2ae0);filter:none}
+.dockScrim{position:fixed;inset:0;z-index:14;background:rgb(5 2 12/.35);backdrop-filter:blur(2px)}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.mascot{height:220px;max-width:420px}}
+@media(prefers-reduced-motion:reduce){.orb,.fab svg,.mascot *{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+ <symbol id="i-steps" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 18h5v-5h5V8h6"/><circle cx="4" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="8" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+ <symbol id="i-boxes" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M10 7.5h3a2 2 0 0 1 2 2V13"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 20V10M10 20V5M15 20v-7M20 20v-4"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l4-1L19 8l-3-3L5 16z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--blue)"/><path d="M7 22h6l6-12h6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="22" r="2.6" fill="var(--amber)"/><circle cx="25" cy="10" r="2.6" fill="#fff"/></svg><span>Code Step Coach</span></div>
+ <span class="sp"></span>
+ <button class="pill pillbtn" id="aiPill"><i></i><span>AI: checking…</span></button>
+ <button class="ghost btn" id="openSettings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></button>
+</div></header>
+
+<section class="wrap intro hero">
+ <div>
+  <span class="tagline">Your coding coach</span>
+  <h1>Learn to code by <span class="gl">solving it yourself</span></h1>
+  <p class="lead">Snap your problem, and the coach turns it into small steps. It explains each idea, you write the code, and it checks your work. Then press Run and watch your program move, line by line.</p>
+  <div class="how"><span><i><svg><use href="#i-check"/></svg></i>Snap the problem</span><span><i><svg><use href="#i-check"/></svg></i>Solve it step by step</span><span><i><svg><use href="#i-check"/></svg></i>Watch your code run</span><span><i><svg><use href="#i-check"/></svg></i>Any language</span></div>
+ </div>
+ <div class="mascot" id="mascot">
+  <svg viewBox="0 0 400 300" role="img" aria-label="Codi the desk lamp">
+   <defs><linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></linearGradient>
+   <radialGradient id="bulbG"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffc53d"/></radialGradient>
+   <linearGradient id="gBrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs>
+   <path class="cone" d="M150 116 L50 292 L330 292 L230 116 Z" fill="url(#coneG)"/>
+   <ellipse class="cone" cx="190" cy="290" rx="140" ry="9" fill="#ffd25a" opacity=".3"/>
+   <path d="M190 0 V44" class="wire" stroke-width="2.5"/>
+   <ellipse class="glow" cx="190" cy="114" rx="34" ry="20"/>
+   <path class="bulbx" d="M164 112 a26 22 0 0 0 52 0 z"/>
+   <path class="shade" d="M156 44 H224 L250 112 H130 Z"/>
+   <g class="eyeOff" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M172 80 q6 5 12 0"/><path d="M196 80 q6 5 12 0"/></g>
+   <g class="eyeOn"><circle cx="178" cy="78" r="5"/><circle cx="202" cy="78" r="5"/><path d="M182 92 q8 7 16 0" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>
+   <path id="cord" class="cordp" d="M232 112 L232 170" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+   <g id="handle" class="handle" role="switch" aria-checked="false" tabindex="0" aria-label="Lamp cord. Pull it to switch the lights on or off.">
+    <circle r="26" fill="transparent"/><rect class="knob" x="-5.5" y="-3" width="11" height="20" rx="5.5"/>
+   </g>
+   <rect class="screen" x="272" y="204" width="120" height="80" rx="12"/>
+   <path class="ln1" d="M286 226h56M286 242h84M286 258h40" stroke-width="7" stroke-linecap="round"/>
+   <text class="hintTxt" x="272" y="192"><tspan class="lampName">Codi</tspan> <tspan id="pullTxt">Off · pull the cord</tspan></text>
+  </svg>
+ </div>
+</section>
+
+<main class="wrap work">
+<div class="col">
+ <section class="card" aria-label="Code editor">
+  <div class="row">
+   <select id="lang" aria-label="Programming language"></select>
+   <select id="ex" aria-label="Load an example"></select>
+   <span class="sp"></span>
+   <button class="ghost" id="edit" hidden>Edit code</button>
+   <button class="primary btn" id="run" disabled><svg class="ic"><use href="#i-play"/></svg><span>Run</span></button>
+  </div>
+  <div class="ed" id="edBox"><div class="gut" id="gut">1</div><div class="edin"><pre id="hlpre" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your code"></textarea></div></div>
+  <div class="view" id="view" hidden></div>
+  <details class="inp" id="inpBox"><summary>Type answers in advance (optional)</summary><textarea id="stdin" class="stdin" spellcheck="false" placeholder="One answer per line. Or leave empty: when your code asks, you can type in the Output box."></textarea></details>
+  <div class="row runbar"><span class="status" id="status"></span><span class="sp"></span><span id="aiflag"></span></div>
+  <p class="note" id="langNote"></p>
+ </section>
+
+ <section class="card" aria-label="Run step by step">
+  <div class="stepper">
+   <button id="first" aria-label="Go to start">«</button>
+   <button id="prev">‹ Back</button>
+   <input type="range" id="rng" min="0" max="0" value="0" aria-label="Step">
+   <button class="primary" id="next">Next ›</button>
+   <button id="last" aria-label="Go to end">»</button>
+   <button id="play">Play</button>
+  </div>
+  <div class="say"><span class="count" id="count">0 / 0</span><p id="say">Press <b>Run</b> to start. Then use <b>Next</b> to move one line at a time.</p></div>
+  <div class="row outhd"><h2>Output</h2><span class="sp"></span><span class="tag">what your program prints</span></div>
+  <div id="outWrap"><pre class="out" id="out"></pre>
+  <form class="term" id="termForm" hidden><span class="pr">›</span><input id="termIn" autocomplete="off" spellcheck="false" aria-label="Type your answer for the program"><button class="primary" type="submit">Enter</button></form></div>
+  <div class="imgs" id="imgs"></div>
+  <div id="err"></div>
+ </section>
+</div>
+
+<section class="card col tabcard" aria-label="Learn and watch" style="gap:0">
+ <div class="tabs" role="tablist">
+  <button role="tab" data-tab="lesson" aria-selected="true"><svg class="ic"><use href="#i-book"/></svg>Lesson</button>
+  <button role="tab" data-tab="coach" aria-selected="false"><svg class="ic"><use href="#i-chat"/></svg>Coach</button>
+  <button role="tab" data-tab="practice" aria-selected="false"><svg class="ic"><use href="#i-target"/></svg>Practice</button>
+  <span class="div"></span>
+  <button role="tab" data-tab="pic" aria-selected="false"><svg class="ic"><use href="#i-boxes"/></svg>Picture</button>
+  <button role="tab" data-tab="chart" aria-selected="false"><svg class="ic"><use href="#i-chart"/></svg>Charts</button>
+  <button role="tab" data-tab="list" aria-selected="false"><svg class="ic"><use href="#i-list"/></svg>Variables</button>
+ </div>
+
+ <div class="pane" id="lesson"></div>
+
+ <div class="pane" id="coach" hidden>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="chips" id="quick">
+   <button class="chip" data-q="Why do I get this error? Help me find it myself.">Explain my error</button>
+   <button class="chip" data-q="Give me one small hint for what to do next. Don't give the full answer.">Give me a hint</button>
+   <button class="chip" data-q="Explain what is happening at the current step and why the variables have these values.">Explain this step</button>
+   <button class="chip" data-q="I tried my best. Please show a full correct solution and explain each line simply.">Show solution</button>
+  </div>
+  <div class="ask">
+   <label class="iconbtn btn" style="min-height:56px;border:1px solid var(--line);border-radius:14px;cursor:pointer" title="Attach a screenshot" id="cAttachLbl"><svg class="ic"><use href="#i-cam"/></svg><input type="file" id="cImg" accept="image/*" hidden><span class="sr" hidden>Attach screenshot</span></label>
+   <textarea id="q" placeholder="Ask anything… (you can paste a screenshot too)" aria-label="Ask the coach"></textarea>
+   <button class="primary iconbtn" id="send" style="min-height:56px" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
+  </div>
+  <div class="attach" id="cAttach" hidden></div>
+ </div>
+
+ <div class="pane" id="practice" hidden></div>
+ <div class="pane scroll" id="pic" hidden></div>
+ <div class="pane scroll" id="chart" hidden></div>
+ <div class="pane scroll" id="list" hidden></div>
+</section>
+</main>
+
+<div class="dockScrim" id="dockScrim" hidden></div>
+<div class="dock" id="dock">
+ <button class="orb" style="--x:-104px;--y:-98px" data-act="run" aria-label="Run my code"><svg><use href="#i-play"/></svg><span>Run</span></button>
+ <button class="orb" style="--x:-38px;--y:-150px" data-act="snap" aria-label="Snap a problem screenshot"><svg><use href="#i-cam"/></svg><span>Snap</span></button>
+ <button class="orb" style="--x:38px;--y:-150px" data-act="hint" aria-label="Ask for a hint"><svg><use href="#i-bulb"/></svg><span>Hint</span></button>
+ <button class="orb" style="--x:104px;--y:-98px" data-act="step" aria-label="Watch it step by step"><svg><use href="#i-steps"/></svg><span>Step</span></button>
+ <nav aria-label="Quick navigation">
+  <button data-go="lesson" aria-current="true"><svg><use href="#i-book"/></svg>Lesson</button>
+  <button data-go="pic"><svg><use href="#i-eye"/></svg>Watch</button>
+  <span></span>
+  <button data-go="coach"><svg><use href="#i-chat"/></svg>Coach</button>
+  <button data-go="practice"><svg><use href="#i-target"/></svg>Practice</button>
+ </nav>
+ <button class="fab" id="fab" aria-expanded="false" aria-label="Quick actions"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+ <span class="bar" aria-hidden="true"></span>
+</div>
+<div class="scrim" id="welcome" hidden>
+ <div class="sheet welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
+  <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="var(--blueSoft)"/><rect x="18" y="20" width="36" height="26" rx="7" fill="var(--blue)"/><circle cx="29" cy="33" r="3.5" fill="#fff"/><circle cx="43" cy="33" r="3.5" fill="#fff"/><path d="M30 52h12M36 46v6" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="14" r="4" fill="var(--amber)"/></svg>
+  <h3 id="wT">Turn on your AI coach?</h3>
+  <ul><li>It explains each step in simple words</li><li>It checks your code and gives hints, not answers</li><li>It reads screenshots of your problems and errors</li><li>It walks through C, C++, Java and other languages</li></ul>
+  <p class="note" id="wNote">Your browser will ask for permission once. You can still run Python without it.</p>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="primary btn" id="wOn">Turn on AI</button><button class="ghost" id="wLater">Not now</button></div>
+ </div>
+</div>
+<div class="scrim" id="settings" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="row"><h3 id="setT">Settings</h3><span class="sp"></span><button class="ghost" id="closeSettings">Done</button></div>
+  <div class="field"><label for="tlang">Coach talks in</label><select id="tlang"><option value="auto">The same language I write in</option><option value="en">English</option><option value="bn">বাংলা</option><option value="banglish">Banglish (Bangla in English letters)</option></select></div>
+  <div class="field"><label>AI connection</label><p class="note" id="aiState"></p></div>
+  <div id="keyBox">
+   <div class="field"><label for="apikey">Your Anthropic API key</label><input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-…"><p class="note">Only needed on your own website if it has no server part. The key stays in this browser only. Never use this on a shared or public computer.</p></div>
+   <div class="field"><label for="acode">Access code (if your server asks for one)</label><input id="acode" type="password" autocomplete="off"></div>
+   <div class="row"><button class="primary" id="saveKey">Save and connect</button><button class="ghost" id="forgetKey">Forget key</button></div>
+  </div>
+ </div>
+</div>
+
+<script type="text/plain" id="pyrt">
+import sys, io, json, builtins, traceback, base64, types
+from contextlib import redirect_stdout
+
+MAX_STEPS = 1000
+PRIM = (bool, int, float, complex, str, type(None))
+FNT = (types.FunctionType, types.BuiltinFunctionType, types.MethodType, types.LambdaType)
+
+class _Limit(Exception):
+    pass
+
+class _NeedInput(BaseException):
+    pass
+
+def _prim(v):
+    if isinstance(v, bool) or v is None:
+        return {'t': 'lit', 'v': repr(v)}
+    if isinstance(v, (int, float, complex)):
+        return {'t': 'num', 'v': repr(v)}
+    r = repr(v)
+    return {'t': 'str', 'v': r if len(r) < 120 else r[:117] + "…'"}
+
+def _enc(v, heap):
+    if isinstance(v, PRIM):
+        return _prim(v)
+    if isinstance(v, type):
+        return {'t': 'fn', 'v': 'class ' + v.__name__}
+    if isinstance(v, FNT):
+        return {'t': 'fn', 'v': getattr(v, '__name__', 'function')}
+    if isinstance(v, types.ModuleType):
+        return {'t': 'fn', 'v': 'module ' + v.__name__}
+    if type(v).__name__ == 'ndarray':
+        try:
+            v = v.tolist()
+        except Exception:
+            pass
+        if isinstance(v, PRIM):
+            return _prim(v)
+    k = str(id(v))
+    if k in heap:
+        return {'t': 'ref', 'id': k}
+    if len(heap) > 150:
+        return {'t': 'txt', 'v': '…'}
+    heap[k] = {'t': 'txt'}
+    if isinstance(v, (list, tuple, set, frozenset)):
+        items = list(v)
+        h = {'t': 'list' if isinstance(v, list) else 'tuple' if isinstance(v, tuple) else 'set', 'n': len(items), 'items': [_enc(x, heap) for x in items[:40]]}
+    elif isinstance(v, dict):
+        its = list(v.items())
+        h = {'t': 'dict', 'n': len(its), 'items': [[_enc(a, heap), _enc(b, heap)] for a, b in its[:40]]}
+    elif hasattr(v, '__dict__'):
+        h = {'t': 'obj', 'cls': type(v).__name__, 'attrs': {a: _enc(b, heap) for a, b in list(vars(v).items())[:30] if not a.startswith('__')}}
+    else:
+        del heap[k]
+        return {'t': 'txt', 'v': repr(v)[:120]}
+    heap[k] = h
+    return {'t': 'ref', 'id': k}
+
+def __trace(src, stdin_text):
+    steps = []
+    images = []
+    buf = io.StringIO()
+    inputs = stdin_text.split('\n') if stdin_text else []
+    if inputs and inputs[-1] == '':
+        inputs.pop()
+    def _input(prompt=''):
+        buf.write(str(prompt))
+        if not inputs:
+            raise _NeedInput(str(prompt))
+        v = inputs.pop(0)
+        buf.write(v + '\n')
+        return v
+    show = None
+    if 'matplotlib' in src:
+        try:
+            import matplotlib
+            matplotlib.use('Agg')
+            import matplotlib.pyplot as plt
+            def show(*a, **k):
+                for num in plt.get_fignums():
+                    fig = plt.figure(num)
+                    b = io.BytesIO()
+                    fig.savefig(b, format='png', dpi=90, bbox_inches='tight')
+                    images.append(base64.b64encode(b.getvalue()).decode())
+                plt.close('all')
+            plt.show = show
+        except Exception:
+            show = None
+    b = dict(builtins.__dict__)
+    b['input'] = _input
+    g = {'__name__': '__main__', '__builtins__': b}
+    def snap(frame, event, arg):
+        heap = {}
+        fr = []
+        f = frame
+        chain = []
+        while f is not None:
+            if f.f_code.co_filename == '<user>':
+                chain.append(f)
+            f = f.f_back
+        chain.reverse()
+        for f in chain:
+            name = f.f_code.co_name
+            vs = {}
+            for k, v in list(f.f_locals.items()):
+                if k.startswith('__'):
+                    continue
+                vs[k] = _enc(v, heap)
+            fr.append({'name': 'Global' if name == '<module>' else name, 'vars': vs})
+        st = {'line': frame.f_lineno, 'ev': event, 'fn': frame.f_code.co_name, 'frames': fr, 'heap': heap, 'out': buf.getvalue(), 'imgs': len(images)}
+        if event == 'return':
+            st['ret'] = _enc(arg, heap)
+        steps.append(st)
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != '<user>':
+            return None
+        if event in ('line', 'return'):
+            if len(steps) >= MAX_STEPS:
+                raise _Limit()
+            snap(frame, event, arg)
+        return tracer
+    err = None
+    try:
+        code = compile(src, '<user>', 'exec')
+    except SyntaxError as e:
+        return json.dumps({'steps': [], 'err': {'type': type(e).__name__, 'msg': e.msg, 'line': e.lineno or 0}, 'out': '', 'images': []})
+    try:
+        with redirect_stdout(buf):
+            sys.settrace(tracer)
+            try:
+                exec(code, g)
+            finally:
+                sys.settrace(None)
+    except _NeedInput as e:
+        return json.dumps({'need': {'prompt': e.args[0] if e.args else ''}, 'steps': [], 'err': None, 'out': buf.getvalue(), 'images': []})
+    except _Limit:
+        err = {'type': 'StepLimit', 'msg': 'Stopped after %d steps. This usually means a loop never ends.' % MAX_STEPS, 'line': steps[-1]['line'] if steps else 0}
+    except BaseException as e:
+        line = 0
+        for fs in traceback.extract_tb(e.__traceback__):
+            if fs.filename == '<user>':
+                line = fs.lineno
+        err = {'type': type(e).__name__, 'msg': str(e), 'line': line}
+    if show:
+        try:
+            show()
+        except Exception:
+            pass
+    return json.dumps({'steps': steps, 'err': err, 'out': buf.getvalue(), 'images': images})
+
+def __test(src, fname, cases_json):
+    cases = json.loads(cases_json)
+    cnt = [0]
+    def tr(f, e, a):
+        if f.f_code.co_filename == '<user>':
+            cnt[0] += 1
+            if cnt[0] > 200000:
+                raise RuntimeError('this took too long, maybe a loop never ends')
+            return tr
+        return None
+    buf = io.StringIO()
+    g = {'__name__': '__test__'}
+    try:
+        code = compile(src, '<user>', 'exec')
+        with redirect_stdout(buf):
+            sys.settrace(tr)
+            try:
+                exec(code, g)
+            finally:
+                sys.settrace(None)
+    except BaseException as e:
+        return json.dumps({'error': '%s: %s' % (type(e).__name__, e)})
+    fn = g.get(fname)
+    if not callable(fn):
+        return json.dumps({'error': 'No function named %s was found. Keep the def line from the starter code.' % fname})
+    res = []
+    for args, exp in cases:
+        cnt[0] = 0
+        try:
+            with redirect_stdout(buf):
+                sys.settrace(tr)
+                try:
+                    got = fn(*args)
+                finally:
+                    sys.settrace(None)
+            res.append({'args': repr(args)[1:-1], 'exp': repr(exp), 'got': repr(got), 'ok': got == exp})
+        except BaseException as e:
+            res.append({'args': repr(args)[1:-1], 'exp': repr(exp), 'got': '%s: %s' % (type(e).__name__, e), 'ok': False})
+    return json.dumps({'results': res})
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const THINK='<span class="think"><i></i><i></i><i></i></span>';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+const LANGS=[['python','Python (runs for real)'],['javascript','JavaScript'],['typescript','TypeScript'],['java','Java'],['c','C'],['cpp','C++'],['csharp','C#'],['go','Go'],['rust','Rust'],['kotlin','Kotlin'],['swift','Swift'],['php','PHP'],['ruby','Ruby'],['dart','Dart'],['other','Other language']];
+const LNAME=Object.fromEntries(LANGS.map(([k,v])=>[k,v.replace(' (runs for real)','')]));
+const HASH_COMMENT=['python','ruby'];
+
+const EXAMPLES={
+python:[
+ {name:'Average (has a bug)',code:`def average(scores):
+    total = 0
+    for s in scores:
+        total = total + s
+    return total / len(scores)
+
+marks = [72, 85, 90]
+print("Average:", average(marks))
+print("Empty:", average([]))
+`},
+ {name:'Bubble sort (try Charts)',code:`nums = [5, 2, 9, 1, 7, 3]
+for i in range(len(nums)):
+    for j in range(len(nums) - 1 - i):
+        if nums[j] > nums[j + 1]:
+            nums[j], nums[j + 1] = nums[j + 1], nums[j]
+print(nums)
+`},
+ {name:'Linked list (arrows)',code:`class Node:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+head = None
+for v in [3, 2, 1]:
+    head = Node(v, head)
+
+p = head
+while p is not None:
+    print(p.val)
+    p = p.next
+`},
+ {name:'Binary search tree',code:`class Node:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert(root, val):
+    if root is None:
+        return Node(val)
+    if val < root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+root = None
+for v in [8, 3, 10, 1, 6]:
+    root = insert(root, v)
+print("done")
+`},
+ {name:'2D grid',code:`grid = [[0] * 4 for _ in range(3)]
+for r in range(3):
+    for c in range(4):
+        grid[r][c] = r * c
+print(grid)
+`},
+ {name:'Factorial (recursion)',code:`def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(4))
+`},
+ {name:'Draw a graph (matplotlib)',code:`import matplotlib.pyplot as plt
+
+xs = list(range(1, 8))
+ys = [x * x for x in xs]
+plt.plot(xs, ys, marker="o")
+plt.title("Squares")
+plt.xlabel("x")
+plt.ylabel("x squared")
+plt.show()
+`},
+ {name:'Ask for input',stdin:'Rahim\n20',code:`name = input("Your name: ")
+age = int(input("Your age: "))
+print("Hi", name, "- next year you will be", age + 1)
+`}],
+javascript:[
+ {name:'Binary search',code:`function binarySearch(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}
+
+console.log(binarySearch([2, 5, 8, 12, 16, 23], 16));
+`},
+ {name:'Objects and arrays',code:`const students = [
+  { name: "Asha", score: 82 },
+  { name: "Rafi", score: 67 }
+];
+let best = students[0];
+for (const s of students) {
+  if (s.score > best.score) best = s;
+}
+console.log(best.name);
+`}],
+java:[
+ {name:'Bubble sort',code:`import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        int[] nums = {5, 2, 9, 1};
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = 0; j < nums.length - 1 - i; j++) {
+                if (nums[j] > nums[j + 1]) {
+                    int tmp = nums[j];
+                    nums[j] = nums[j + 1];
+                    nums[j + 1] = tmp;
+                }
+            }
+        }
+        System.out.println(Arrays.toString(nums));
+    }
+}
+`}],
+c:[
+ {name:'Array sum (has a bug)',code:`#include <stdio.h>
+
+int main() {
+    int marks[] = {72, 85, 90};
+    int sum = 0;
+    for (int i = 0; i <= 3; i++) {
+        sum += marks[i];
+    }
+    printf("Average: %d\\n", sum / 3);
+    return 0;
+}
+`},
+ {name:'Pointers and swap',code:`#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main() {
+    int x = 3, y = 7;
+    swap(&x, &y);
+    printf("%d %d\\n", x, y);
+    return 0;
+}
+`}],
+cpp:[
+ {name:'Linked list',code:`#include <iostream>
+using namespace std;
+
+struct Node {
+    int val;
+    Node* next;
+};
+
+int main() {
+    Node* head = nullptr;
+    for (int i = 3; i >= 1; i--) {
+        head = new Node{i, head};
+    }
+    for (Node* p = head; p != nullptr; p = p->next) {
+        cout << p->val << " ";
+    }
+    return 0;
+}
+`},
+ {name:'Vector max',code:`#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v = {4, 11, 7, 2};
+    int best = v[0];
+    for (int i = 1; i < v.size(); i++) {
+        if (v[i] > best) best = v[i];
+    }
+    cout << best << endl;
+    return 0;
+}
+`}]
+};
+
+const PROBLEMS=[
+ {title:'Sum of a list',fn:'total',arg:'nums',ex:'[1, 2, 3]',text:'Write total(nums) that returns the sum of all numbers in the list or array. Do not use a built-in sum.',
+  start:'def total(nums):\n    # your code here\n    pass\n\nprint(total([1, 2, 3]))\n',
+  cases:[[[[1,2,3]],6],[[[]],0],[[[-1,5,10]],14]],
+  hints:['Make a variable before the loop, starting at 0. It will hold the running total.','Loop over every number in the list.','Inside the loop, add the number to your variable.','Return the variable after the loop finishes, not inside it.']},
+ {title:'Reverse a string',fn:'reverse',arg:'s',ex:'"hello"',text:'Write reverse(s) that returns the string backwards. "abc" becomes "cba".',
+  start:'def reverse(s):\n    # your code here\n    pass\n\nprint(reverse("hello"))\n',
+  cases:[[['abc'],'cba'],[[''],''],[['racecar'],'racecar'],[['Dhaka'],'akahD']],
+  hints:['Start with an empty string result.','Loop over each character of s.','Put each new character in front: result = ch + result.','Return result after the loop.']},
+ {title:'Count vowels',fn:'count_vowels',arg:'s',ex:'"Hello World"',text:'Write count_vowels(s) that returns how many vowels (a, e, i, o, u, upper or lower case) are in s.',
+  start:'def count_vowels(s):\n    # your code here\n    pass\n\nprint(count_vowels("Hello World"))\n',
+  cases:[[['hello'],2],[['AEIOU'],5],[['xyz'],0],[['Programming'],3]],
+  hints:['Keep a counter that starts at 0.','Loop over each character in s.','Turn the character to lower case, then check if it is one of "aeiou".','Add 1 when it is a vowel. Return the counter at the end.']},
+ {title:'Largest number',fn:'largest',arg:'nums',ex:'[3, 9, 2]',text:'Write largest(nums) that returns the biggest number in a non-empty list. Do not use a built-in max.',
+  start:'def largest(nums):\n    # your code here\n    pass\n\nprint(largest([3, 9, 2]))\n',
+  cases:[[[[3,9,2]],9],[[[-5,-2,-8]],-2],[[[7]],7]],
+  hints:['Start by assuming the first item is the biggest. Starting at 0 breaks for all-negative lists.','Loop over every number.','If the number is bigger than your best so far, replace it.','Return the best after the loop.']},
+ {title:'FizzBuzz',fn:'fizzbuzz',arg:'n',ex:'15',text:'Write fizzbuzz(n): return "FizzBuzz" if n divides by 3 and 5, "Fizz" if by 3, "Buzz" if by 5, otherwise the number as a string.',
+  start:'def fizzbuzz(n):\n    # your code here\n    pass\n\nfor i in range(1, 16):\n    print(fizzbuzz(i))\n',
+  cases:[[[3],'Fizz'],[[5],'Buzz'],[[15],'FizzBuzz'],[[7],'7'],[[30],'FizzBuzz']],
+  hints:['n % 3 == 0 means n divides by 3 with nothing left over.','Check the "both" case first, or 15 will give "Fizz".','Use if / else if / else if / else.','In the last case return the number as text, not as a number.']}
+];
+
+const ERRORS={
+ NameError:'Python met a name it doesn\'t know. Check the spelling (upper and lower case matter), and make sure the variable gets a value before this line runs.',
+ SyntaxError:'The computer can\'t read this line. Look for a missing colon, bracket, quote or semicolon, or = where you meant ==.',
+ IndentationError:'The spaces at the start of a line are wrong. Code inside if/for/def must be indented the same amount, usually 4 spaces.',
+ TabError:'Tabs and spaces are mixed for indentation. Use 4 spaces everywhere.',
+ TypeError:'A value has the wrong type, for example adding text to a number, or calling a function with the wrong number of arguments. Check the types in the Variables tab.',
+ ZeroDivisionError:'Something was divided by zero. Look at the divisor on this line. Can it be 0? Handle that case with an if first.',
+ IndexError:'You asked for a position the list doesn\'t have. A list of length 3 has positions 0, 1 and 2. Check your loop range.',
+ KeyError:'You looked up a key that isn\'t in the dictionary. Use d.get(key, default) or check "if key in d" first.',
+ ValueError:'The value has the right type but bad content, like int("abc"). Check what was typed or passed in.',
+ AttributeError:'That kind of value doesn\'t have this method or attribute. Often it is None because something wasn\'t set. Check it in the Picture tab.',
+ RecursionError:'A function kept calling itself and never stopped. Check that your base case is reached.',
+ EOFError:'The program asked for input but there was nothing left to read. Add more lines in the Program input box.',
+ StepLimit:'Your program ran a very long time. Usually a loop\'s condition never becomes false. Step back and watch the loop variable.',
+ UnboundLocalError:'A variable is used inside a function before it gets a value there. Give it a value first, or pass it in as a parameter.'
+};
+const PTR=/^(i|j|k|l|r|lo|hi|mid|left|right|start|end|low|high|idx|index|pos|front|back|top|cur|curr|slow|fast|p|q|a|b)$/;
+
+
+let lang='python',py=null,pyFailed=false,trace=null,cur=0,timer=null,tab='lesson',barSel='',lineOff={},busy=false;
+const code=$('code'),gut=$('gut');
+
+// ================= AI adapter: Claude (inside claude.ai) · your server · your key =================
+const MODEL='claude-sonnet-5-5';
+const AI={mode:'none',s:null,img:false};
+function setPill(){const p=$('aiPill');const on=AI.mode!=='none'&&(AI.mode!=='claude'||AI.granted);p.classList.toggle('on',on);
+ p.lastElementChild.textContent=on?'AI ready':AI.mode==='claude'?'Turn on AI':'Connect AI';p.title=on?'The AI coach is on':'Click to turn on the AI coach';
+ $('aiState').textContent=AI.mode==='claude'?'Connected through Claude. Nothing to set up.':AI.mode==='proxy'?'Connected through your website\'s server.':AI.mode==='key'?'Connected with your own API key.':'Not connected. Python running and pictures still work. To use the coach on your own website, deploy it with the server file, or paste an API key below.';
+ $('keyBox').hidden=AI.mode==='claude'||AI.mode==='proxy';
+ for(const b of document.querySelectorAll('[data-needs-ai]'))b.disabled=!on;runLabel()}
+async function initAI(){
+ if(window.claude&&claude.use){try{const s=await claude.use('sample');if(s){AI.mode='claude';AI.s=s;AI.granted=store.get('csc-ai-ok')==='1';try{AI.img=!!(await s.limits()).images}catch(e){AI.img=false}return setPill()}}catch(e){}}
+ else{try{const r=await fetch('api/claude',{method:'GET'});const j=await r.json();if(j&&j.ok){AI.mode='proxy';AI.img=true;AI.code=!!j.needsCode;return setPill()}}catch(e){}
+  if(store.get('csc-key')){AI.mode='key';AI.img=true;return setPill()}}
+ AI.mode='none';setPill()}
+async function shrink(f){try{const bm=await createImageBitmap(f);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.88))}catch(e){return f}}
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function ai(input,{images=[],onText,tier='default',max=2000}={}){
+ if(AI.mode==='claude'){const o={cache:false,modelTier:tier};if(onText)o.onText=onText;if(images.length&&AI.img)o.images=images;
+  try{const r=await AI.s(input,o);if(!AI.granted){AI.granted=true;store.set('csc-ai-ok','1');setPill()}return r}
+  catch(e){if(e&&e.code==='not_granted'){AI.granted=false;store.set('csc-ai-ok',null);setPill()}throw e}}
+ if(AI.mode==='none')throw{code:'no_ai'};
+ const msgs=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({...m}));
+ if(images.length){const last=msgs[msgs.length-1];const blocks=[];for(const im of images)blocks.push({type:'image',source:{type:'base64',media_type:im.type||'image/jpeg',data:await b64(im)}});blocks.push({type:'text',text:last.content});last.content=blocks}
+ const body=JSON.stringify(AI.mode==='key'?{model:MODEL,max_tokens:max,messages:msgs}:{max_tokens:max,messages:msgs});
+ let r;
+ try{r=AI.mode==='proxy'?await fetch('api/claude',{method:'POST',headers:{'content-type':'application/json','x-access-code':store.get('csc-acode')||''},body})
+  :await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':store.get('csc-key')||'','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body})}
+ catch(e){throw{code:'network'}}
+ const j=await r.json().catch(()=>({}));
+ if(r.status===429)throw{code:'rate_limited'};if(r.status===401||r.status===403)throw{code:'auth',message:(j.error&&j.error.message)||j.error||''};
+ if(!r.ok)throw{code:'api',message:(j.error&&j.error.message)||j.error||'error'};
+ const text=AI.mode==='key'?(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''):j.text||'';
+ if(onText)onText({text});return{text,truncated:AI.mode==='key'?j.stop_reason==='max_tokens':!!j.truncated}}
+function aiErr(e){const c=e&&e.code;return c==='rate_limited'?'The AI is busy right now. Wait a few seconds and try again.':c==='not_granted'?'Please allow the AI when your browser asks, then try again.':c==='no_ai'?'The AI isn\'t connected. Open Settings to connect it.':c==='auth'?'The AI key or access code was not accepted. Check it in Settings.':c==='network'?'Couldn\'t reach the AI. Check your internet and try again.':'Something went wrong with the AI. Try again.'}
+function parseJSON(t){t=String(t);const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{code:'parse'};return JSON.parse(t.slice(a,b+1))}
+const numbered=()=>code.value.split('\n').map((l,i)=>`${String(i+1).padStart(3)}| ${l}`).join('\n');
+const LANG_RULE=()=>({auto:'Reply in the same language the student writes in (English, Bangla script, or Banglish = Bangla written in English letters). If unsure, use simple English.',en:'Write in simple English.',bn:'Write in simple Bangla (বাংলা script). Keep code, keywords and error names in English.',banglish:'Write in Banglish (Bangla written in English letters, e.g. "ekhane ekta loop lagbe"). Keep code and keywords in English.'})[$('tlang').value];
+const AUDIENCE='The student is about 16 and new to programming. Use short sentences, everyday words and friendly analogies. Explain any technical word the first time you use it.';
+
+// welcome: ask to turn on AI when the page opens
+function showWelcome(){const w=$('welcome');
+ if(AI.mode==='claude'){$('wT').textContent='Turn on your AI coach?';$('wOn').textContent='Turn on AI';$('wNote').textContent='Your browser will ask for permission once. You can still run Python without it.'}
+ else{$('wT').textContent='Connect your AI coach';$('wOn').textContent='Open Settings';$('wNote').textContent='On your own website the AI needs a server key or your own API key. Python running works without it.'}
+ w.hidden=false;$('wOn').focus()}
+async function enableAI(){
+ if(AI.mode!=='claude'){$('welcome').hidden=true;$('openSettings').click();return}
+ const b=$('wOn');b.disabled=true;$('wNote').innerHTML='Waiting for your permission '+THINK;
+ try{await ai('Reply with the single word OK.',{tier:'quick',max:5});$('welcome').hidden=true;
+  if(!lesson)renderLesson();addMsg('ai','The AI coach is on. Add a screenshot in the Lesson tab, or ask me anything here.')}
+ catch(e){$('welcome').hidden=false;$('wNote').textContent=e&&e.code==='not_granted'?'Permission was not given. You can turn the AI on any time with the button at the top.':aiErr(e)}
+ b.disabled=false}
+$('wOn').onclick=enableAI;
+$('wLater').onclick=()=>{$('welcome').hidden=true};
+$('aiPill').onclick=()=>{if(AI.mode==='claude'&&!AI.granted)showWelcome();else if(AI.mode==='none')showWelcome();else $('openSettings').click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('welcome').hidden)$('welcome').hidden=true});
+
+// settings
+$('tlang').value=store.get('csc-tlang')||'auto';$('tlang').onchange=e=>store.set('csc-tlang',e.target.value);
+$('openSettings').onclick=()=>{$('settings').hidden=false;$('apikey').value=store.get('csc-key')?'••••••••':'';$('acode').value=store.get('csc-acode')||'';$('closeSettings').focus()};
+const closeS=()=>{$('settings').hidden=true;$('openSettings').focus()};
+$('closeSettings').onclick=closeS;$('settings').onclick=e=>{if(e.target.id==='settings')closeS()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeS()});
+$('saveKey').onclick=async()=>{const k=$('apikey').value.trim();if(k&&!k.startsWith('•'))store.set('csc-key',k);store.set('csc-acode',$('acode').value.trim()||null);await initAI();$('aiState').textContent+=' Saved.'};
+$('forgetKey').onclick=async()=>{store.set('csc-key',null);$('apikey').value='';await initAI()};
+
+// ================= editor =================
+const KWS='def|return|if|elif|else|for|while|in|not|and|or|import|from|class|True|False|None|break|continue|pass|lambda|try|except|finally|with|as|is|global|yield|function|let|const|var|new|this|null|undefined|true|false|int|float|double|char|bool|boolean|void|long|short|unsigned|struct|public|private|protected|static|final|using|namespace|include|switch|case|default|do|catch|throw|throws|typeof|instanceof|package|func|fn|mut|impl|pub|use|match|string|String|auto|nullptr|val|fun|end|elsif|puts|print|println|printf|cout|cin|echo|self';
+const KW=new RegExp(`(#include.*$|//.*$|/\\*.*?\\*/|#.*$)|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|\\b(${KWS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,'g');
+function hl(line){let o='',last=0,m;KW.lastIndex=0;
+ while((m=KW.exec(line))){if(m[1]&&m[1][0]==='#'&&!m[1].startsWith('#include')&&!HASH_COMMENT.includes(lang)){continue}
+  o+=esc(line.slice(last,m.index));const cls=m[1]?(m[1].startsWith('#include')?'k':'c'):m[2]?'s':m[3]?'k':'num';o+=`<span class="${cls}">${esc(m[0])}</span>`;last=KW.lastIndex;if(m[0]==='')KW.lastIndex++}
+ return o+esc(line.slice(last))}
+
+
+function paint(){const lines=code.value.split('\n');gut.textContent=lines.map((_,i)=>i+1).join('\n');$('hlpre').innerHTML=lines.map(l=>hl(l)).join('\n')+'\n'}
+code.addEventListener('input',()=>{paint();store.set('csc-'+lang,code.value)});
+code.addEventListener('scroll',()=>{$('hlpre').scrollTop=code.scrollTop;$('hlpre').scrollLeft=code.scrollLeft;gut.scrollTop=code.scrollTop});
+code.addEventListener('keydown',e=>{const s=code.selectionStart,v=code.value;
+ if(e.key==='Tab'){e.preventDefault();code.setRangeText('    ',s,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}
+ else if(e.key==='Enter'){const ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);let ind=line.match(/^\s*/)[0];if(/[:{]\s*$/.test(line))ind+='    ';
+  e.preventDefault();code.setRangeText('\n'+ind,s,code.selectionEnd,'end');code.dispatchEvent(new Event('input'))}});
+function setCode(c,stdin){code.value=c;$('stdin').value=stdin||'';if(stdin)$('inpBox').open=true;paint();toEdit();store.set('csc-'+lang,c)}
+$('lang').innerHTML=LANGS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+function fillExamples(){const xs=EXAMPLES[lang]||[];$('ex').innerHTML='<option value="">'+(xs.length?'Examples':'No examples')+'</option>'+xs.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}
+$('ex').onchange=e=>{const x=(EXAMPLES[lang]||[])[e.target.value];if(x)setCode(x.code,x.stdin);e.target.value=''};
+function setLang(l,keep){lang=l;$('lang').value=l;store.set('csc-lang',l);fillExamples();
+ if(!keep){const saved=store.get('csc-'+l);const ex=(EXAMPLES[l]||[])[0];setCode(saved||(ex?ex.code:`${HASH_COMMENT.includes(l)?'#':'//'} Write your ${LNAME[l]} code here\n`),ex&&!saved?ex.stdin:'')}
+ runLabel();renderPractice();
+ $('langNote').textContent=l==='python'?'Python really runs in your browser, so every value you see is exact.':`${LNAME[l]} is walked through by the AI, like a teacher tracing it on paper. It's great for short programs but can slip on long ones.`}
+$('lang').onchange=e=>setLang(e.target.value);
+function runLabel(){const b=$('run'),t=b.lastElementChild;
+ if(lang==='python'){b.disabled=!py||busy;t.textContent=py?'Run':pyFailed?'Python unavailable':'Loading…'}
+ else{b.disabled=AI.mode==='none'||busy;t.textContent=busy?'Tracing…':'Run'}}
+
+// ================= running =================
+async function boot(){try{py=await loadPyodide();py.runPython($('pyrt').textContent)}catch(e){pyFailed=true}runLabel();if(lang==='python'&&!py)$('status').textContent='Python could not load. Check your internet and reload.';else if(lang==='python')$('status').textContent=''}
+if(window.loadPyodide){$('status').textContent='Getting Python ready (first time takes a few seconds)…';boot()}else pyFailed=true;
+// ---- live input: when the program asks, type in the Output box; the run continues with your answer
+let liveIn=[];
+function allInputs(){const a=$('stdin').value.split('\n');while(a.length&&a[a.length-1]==='')a.pop();return a.concat(liveIn)}
+function hideTerm(){$('termForm').hidden=true;$('outWrap').classList.remove('waiting')}
+function waitInput(out,prompt){stop();trace=null;$('edBox').hidden=false;$('view').hidden=true;$('edit').hidden=true;
+ $('out').textContent=out;$('imgs').innerHTML='';$('err').innerHTML='';$('termForm').hidden=false;$('outWrap').classList.add('waiting');
+ $('termIn').value='';$('termIn').placeholder=prompt&&prompt.trim()?'Type your answer and press Enter':'Your program is waiting. Type here and press Enter';
+ $('status').textContent='Your program is asking you something. Type your answer in the Output box.';
+ $('say').innerHTML='<b>Your turn to type.</b> The program stopped to wait for your answer.';
+ $('outWrap').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});setTimeout(()=>$('termIn').focus({preventScroll:true}),RM?0:250);
+ const o=$('out');o.scrollTop=o.scrollHeight}
+$('termForm').onsubmit=e=>{e.preventDefault();liveIn.push($('termIn').value);hideTerm();execute()};
+async function execute(){
+ if(lang==='python'){if(!py)return;
+  if(/^\s*(import|from)\s/m.test(code.value)){$('status').textContent='Loading libraries…';try{await py.loadPackagesFromImports(code.value)}catch(e){}}
+  py.globals.set('SRC',code.value);py.globals.set('STDIN',allInputs().join('\n'));
+  const r=JSON.parse(py.runPython('__trace(SRC, STDIN)'));
+  if(r.need)return waitInput(r.out,r.need.prompt);
+  r.ai=false;begin(r)}
+ else await aiTrace()}
+$('run').onclick=()=>{stop();if(busy)return;liveIn=[];hideTerm();execute()};
+code.addEventListener('input',()=>{if(!$('termForm').hidden){hideTerm();$('status').textContent='Code changed. Press Run to start again.'}});
+function begin(r){hideTerm();trace=r;$('edBox').hidden=true;$('view').hidden=false;$('edit').hidden=false;$('rng').max=Math.max(0,trace.steps.length);cur=trace.steps.length;
+ if(!['pic','chart','list'].includes(tab))selectTab('pic');show();
+ $('aiflag').innerHTML=trace.ai?'<span class="aiflag">Walked through by AI</span>':'';
+ $('status').textContent=trace.err?'It stopped with an error. See the red box under Output.':`Finished. Your output is below.`;
+ const rp=$('replay');if(rp)rp.focus({preventScroll:true})}
+$('edit').onclick=toEdit;
+function toEdit(){stop();trace=null;hideTerm();$('edBox').hidden=false;$('view').hidden=true;$('edit').hidden=true;$('aiflag').innerHTML='';
+ $('rng').max=0;$('rng').value=0;$('rng').style.setProperty('--p','0%');$('count').textContent='0 / 0';$('say').innerHTML='Press <b>Run</b> to start. Then use <b>Next</b> to move one line at a time.';
+ emptyWatch();$('out').textContent='';$('imgs').innerHTML='';$('err').innerHTML='';$('status').textContent=''}
+function emptyWatch(){
+ $('pic').innerHTML=`<div class="empty"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="24" height="30" rx="5" fill="var(--blueSoft)" stroke="var(--blue)" stroke-width="2"/><rect x="42" y="10" width="24" height="16" rx="4" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><rect x="42" y="36" width="24" height="16" rx="4" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><path d="M30 24c6 0 6-6 12-6M30 32c6 0 6 12 12 12" fill="none" stroke="var(--blue)" stroke-width="2"/></svg><b>Your program's memory, drawn</b><span>Press Run. Variables appear as boxes, lists as rows, and links as arrows.</span></div>`;
+ $('chart').innerHTML=`<div class="empty"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="40" width="10" height="20" rx="2" fill="var(--s1)"/><rect x="24" y="24" width="10" height="36" rx="2" fill="var(--s2)"/><rect x="38" y="32" width="10" height="28" rx="2" fill="var(--s1)"/><rect x="52" y="14" width="10" height="46" rx="2" fill="var(--s1)"/></svg><b>Numbers become charts</b><span>Lists of numbers turn into bars. Try the Bubble sort example and watch them swap.</span></div>`;
+ $('list').innerHTML='<div class="empty"><b>Every variable, listed</b><span>Press Run to see each value at each step.</span></div>'}
+
+async function aiTrace(){
+ busy=true;runLabel();$('status').innerHTML='Tracing your program '+THINK;
+ const L=LNAME[lang]==='Other language'?'(detect the language from the code)':LNAME[lang];
+ const prompt=`You are a precise program tracer. Simulate running this ${L} program exactly as a real compiler and runtime would, line by line, like a debugger.
+Return ONLY JSON (no prose, no code fences) with this shape:
+{"compile_error":null or {"line":N,"type":"short name","msg":"compiler message","explain":"simple explanation for a 16-year-old beginner"},
+ "steps":[{"line":N,"stack":[{"fn":"main","vars":{"name":value}}],"heap":{"id":{"$class":"Node","field":value}},"out":"all output printed so far","explain":"one short simple sentence: what this line will do"}],
+ "error":null or {"line":N,"type":"short name","msg":"message","explain":"simple explanation for a beginner"},
+ "output":"final full output"}
+Rules:
+- One step per line about to execute, in real execution order (loop lines repeat). "line" is the number shown before "|". Values are as they are BEFORE that line runs.
+- "stack" lists active function calls, outermost first, each with the variables in scope.
+- Values: numbers as JSON numbers, strings as JSON strings, booleans, null for null/nullptr/nil. Arrays, lists, vectors as JSON arrays. Maps as {"$map":[[key,value],...]}. Uninitialised as {"$value":"?"}. Chars as {"$value":"'a'"}.
+- Objects, structs from new, and anything reached through a pointer or reference go in "heap" under a short id, referenced as {"$ref":"id"}. A pointer to a stack variable may be {"$value":"&x"}. Keep ids stable across steps.
+- Undefined behaviour (e.g. reading past an array end in C/C++): stop there, error type "UndefinedBehavior", and explain.
+- Compile error: give compile_error and empty steps. Runtime error: stop at that line and fill "error".
+- "explain" fields: ${LANG_RULE()}
+- Program input lines the user typed, in order: ${JSON.stringify(allInputs())}. In "out", show each input the program reads followed by a newline, like a terminal echo.
+- If the program reads input and these lines run out, STOP right there: return the steps so far plus "needs_input":{"line":N,"prompt":"what the program printed just before asking, or empty"} and "output" = everything printed so far. Do not invent input.
+- At most 200 steps; if longer, stop and set error type "StepLimit".
+
+CODE:
+${numbered()}`;
+ try{const r=await ai(prompt,{tier:'complex',max:16000,onText:({text})=>{$('status').innerHTML=`Tracing your program ${THINK} <span class="tag">${Math.round(text.length/1000)}k</span>`}});
+  let j;try{j=parseJSON(r.text)}catch(e){throw{code:'parse'}}
+  if(j.needs_input){const st=j.steps||[];busy=false;runLabel();return waitInput(String(j.output||(st.length?st[st.length-1].out:'')||''),String(j.needs_input.prompt||''))}
+  begin(fromAI(j))}
+ catch(e){$('status').textContent=e&&e.code==='parse'?'The walk-through came back incomplete, usually because the program is long. Try a shorter program.':aiErr(e)}
+ busy=false;runLabel()}
+function fromAI(j){
+ const steps=(j.steps||[]).slice(0,300).map(s=>{
+  const heap={},raw=s.heap||{};let c=0;
+  const convObj=o=>{if(Array.isArray(o))return{t:'list',n:o.length,items:o.slice(0,40).map(conv)};const h={t:'obj',cls:o&&o.$class||'object',attrs:{}};for(const k in o)if(k[0]!=='$')h.attrs[k]=conv(o[k]);return h};
+  function conv(x){
+   if(x===null||x===undefined)return{t:'lit',v:'null'};
+   if(typeof x==='boolean')return{t:'lit',v:String(x)};
+   if(typeof x==='number')return{t:'num',v:String(x)};
+   if(typeof x==='string')return{t:'str',v:JSON.stringify(x)};
+   if(Array.isArray(x)){const id='a'+(c++);heap[id]={t:'txt'};heap[id]=convObj(x);return{t:'ref',id}}
+   if(typeof x==='object'){
+    if(x.$ref!=null){const id='h'+x.$ref;if(!(id in heap)){heap[id]={t:'obj',cls:'?',attrs:{}};const r=raw[x.$ref];if(r)heap[id]=convObj(r)}return{t:'ref',id}}
+    if(Array.isArray(x.$map)){const id='a'+(c++);heap[id]={t:'txt'};heap[id]={t:'dict',n:x.$map.length,items:x.$map.slice(0,40).map(p=>[conv(p[0]),conv(p[1])])};return{t:'ref',id}}
+    if('$value' in x)return{t:'txt',v:String(x.$value)};
+    const id='a'+(c++);heap[id]={t:'txt'};heap[id]=convObj(x);return{t:'ref',id}}
+   return{t:'txt',v:String(x)}}
+  const frames=(s.stack||[]).map(f=>({name:f.fn||'main',vars:Object.fromEntries(Object.entries(f.vars||{}).map(([k,v])=>[k,conv(v)]))}));
+  return{line:+s.line||0,ev:'line',fn:frames.length?frames[frames.length-1].name:'',frames,heap,out:s.out||'',note:s.explain||'',imgs:0}});
+ const E=j.compile_error||j.error;
+ return{steps,ai:true,images:[],out:j.output||(steps.length?steps[steps.length-1].out:''),err:E?{type:E.type||'Error',msg:E.msg||'',line:+E.line||0,explain:E.explain||''}:null}}
+
+
+// ---------- value helpers ----------
+const key=v=>JSON.stringify(v);
+function short(v,n){const s=v.t==='fn'?'ƒ':String(v.v??'');return s.length>n?s.slice(0,n-1)+'…':s}
+function val(v,heap,d=0,seen=new Set()){
+ if(!v)return'';
+ if(v.t==='ref'){const h=heap[v.id];if(!h||seen.has(v.id)||d>3)return'<span class="tag">→ object</span>';seen=new Set(seen);seen.add(v.id);
+  if(h.t==='list'||h.t==='tuple'||h.t==='set'){if(!h.n)return`<span>${h.t==='tuple'?'()':h.t==='set'?'set()':'[]'}</span>`;
+   return`<span class="box">${h.items.map((x,i)=>`<span class="cell">${val(x,heap,d+1,seen)}${h.t!=='set'?`<sub>${i}</sub>`:''}</span>`).join('')}${h.n>h.items.length?'<span class="tag">…</span>':''}</span> <span class="tag">${h.t}, ${h.n}</span>`}
+  if(h.t==='dict'){if(!h.n)return'<span>{}</span>';return`<span class="box" style="flex-direction:column">${h.items.map(([k,x])=>`<span>${val(k,heap,d+1,seen)}: ${val(x,heap,d+1,seen)}</span>`).join('')}</span>`}
+  if(h.t==='obj')return`<span class="box" style="flex-direction:column"><span class="tag">${esc(h.cls)}</span>${Object.entries(h.attrs).map(([k,x])=>`<span>${esc(k)} = ${val(x,heap,d+1,seen)}</span>`).join('')}</span>`;
+  return'<span class="tag">…</span>'}
+ if(v.t==='fn')return`<span class="tag">${esc(v.v)}</span>`;
+ if(v.t==='str')return`<span class="s">${esc(v.v)}</span>`;
+ if(v.t==='num')return`<span class="num">${esc(v.v)}</span>`;
+ return`<span>${esc(v.v)}</span>`}
+const kids=h=>!h?[]:h.t==='obj'?Object.values(h.attrs):h.t==='dict'?h.items.flat():(h.items||[]);
+const isPrimList=h=>h&&(h.t==='list'||h.t==='tuple')&&h.items.every(x=>x.t!=='ref');
+const isGrid=(h,heap)=>h&&h.t==='list'&&h.n>=2&&h.items.every(x=>x.t==='ref'&&isPrimList(heap[x.id]));
+
+// ---------- picture (SVG memory diagram) ----------
+function picture(st,prev){
+ const heap=st.heap||{},frames=st.frames.map(f=>({name:f.name,vars:Object.entries(f.vars).filter(([,v])=>v.t!=='fn')}));
+ if(!frames.length)return'<p class="note">No variables at this step.</p>';
+ const top=frames[frames.length-1];
+ const ptrs={};for(const f of new Set([frames[0],top]))for(const[k,v]of f.vars)if(PTR.test(k)&&v.t==='num'&&/^-?\d+$/.test(v.v))ptrs[k]=+v.v;
+ const pframes=prev?prev.frames:[];
+ // BFS for heap depth
+ const depth={},order=[],q=[],absorbed=new Set();
+ for(const f of frames)for(const[,v]of f.vars)if(v.t==='ref'&&heap[v.id]&&!(v.id in depth)){depth[v.id]=1;q.push(v.id)}
+ while(q.length){const id=q.shift();order.push(id);const h=heap[id];
+  if(isGrid(h,heap)){h.items.forEach(x=>absorbed.add(x.id));continue}
+  for(const c of kids(h))if(c.t==='ref'&&heap[c.id]&&!(c.id in depth)){depth[c.id]=depth[id]+1;q.push(c.id)}}
+ // push nodes deeper so chains and trees line up (longest path, capped for cycles)
+ const cap=order.length+1;let moved=true,guard=0;
+ while(moved&&guard++<cap){moved=false;for(const id of order){const h=heap[id];if(isGrid(h,heap))continue;
+  for(const c of kids(h))if(c.t==='ref'&&c.id in depth&&c.id!==id&&depth[c.id]<depth[id]+1&&depth[id]+1<=cap){depth[c.id]=depth[id]+1;moved=true}}}
+ const CW=42,CH=32,PER=10,FW=190,RH=26;
+ const size=id=>{const h=heap[id];
+  if(isGrid(h,heap)){const C=Math.max(...h.items.map(x=>heap[x.id].items.length),1);return{w:30+C*34,h:24+h.items.length*28+6}}
+  if(h.t==='list'||h.t==='tuple'||h.t==='set'){const n=Math.max(h.items.length,1),cols=Math.min(n,PER),rows=Math.ceil(n/PER);return{w:cols*CW+2,h:22+rows*(CH+34)}}
+  const rows=h.t==='dict'?h.items.length:Object.keys(h.attrs||{}).length;return{w:160,h:26+Math.max(rows,1)*24}};
+ const box={},cols={};
+ for(const id of order){if(absorbed.has(id)&&depth[id]>1&&!frames.some(f=>f.vars.some(([,v])=>v.id===id)))continue;(cols[depth[id]]=cols[depth[id]]||[]).push(id)}
+ let x=20+FW+56,W=0,Hmax=0;
+ const fH=frames.reduce((a,f)=>a+28+Math.max(f.vars.length,1)*RH+16,20);
+ for(const d of Object.keys(cols).map(Number).sort((a,b)=>a-b)){let y=20,cw=0;
+  for(const id of cols[d]){const s=size(id);box[id]={x,y,...s};y+=s.h+26;cw=Math.max(cw,s.w)}
+  Hmax=Math.max(Hmax,y);x+=cw+56;W=x}
+ W=Math.max(W,20+FW+20);const H=Math.max(Hmax,fH)+10;
+ let g='',arrows='';const tgt=id=>box[id];
+ const arrow=(sx,sy,id)=>{const b=tgt(id);if(!b)return;const tx=b.x,ty=b.y+14;const dx=Math.max(30,Math.abs(tx-sx)/2);
+  arrows+=`<circle class="dot" cx="${sx}" cy="${sy}" r="4"/><path class="arr" marker-end="url(#ah)" d="M${sx} ${sy} C${sx+dx} ${sy},${tx-dx} ${ty},${tx-2} ${ty}"/>`};
+ const txt=(v,x,y,n,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${v.t==='str'?'str':''}">${esc(short(v,n))}</text>`;
+ // frames
+ let fy=20;
+ frames.forEach((f,fi)=>{const h=28+Math.max(f.vars.length,1)*RH;const isTop=fi===frames.length-1;
+  const pf=pframes.find(p=>p.name===f.name)||{vars:{}};
+  g+=`<rect class="bx ${isTop?'top':''}" x="20" y="${fy}" width="${FW}" height="${h}" rx="8"/><text class="ttl" x="30" y="${fy+19}">${esc(f.name==='Global'?'Global':f.name+'()')}</text>`;
+  if(!f.vars.length)g+=`<text class="lbl" x="30" y="${fy+44}">no variables yet</text>`;
+  f.vars.forEach(([k,v],i)=>{const ry=fy+28+i*RH;const chg=prev&&key(pf.vars[k])!==key(v);
+   if(chg)g+=`<rect class="chg" x="21" y="${ry}" width="${FW-2}" height="${RH}"/>`;
+   g+=`<text x="30" y="${ry+17}" style="font-weight:600">${esc(k.length>12?k.slice(0,11)+'…':k)}</text>`;
+   if(v.t==='ref')arrow(20+FW-14,ry+13,v.id);else g+=txt(v,110,ry+17,11)});
+  fy+=h+16});
+ // heap objects
+ for(const id in box){const b=box[id],h=heap[id];
+  if(isGrid(h,heap)){g+=`<text class="lbl" x="${b.x}" y="${b.y+12}">2D grid</text>`;
+   h.items.forEach((r,ri)=>{const row=heap[r.id];g+=`<text class="lbl" x="${b.x}" y="${b.y+24+ri*28+19}">${ri}</text>`;
+    row.items.forEach((c,ci)=>{g+=`<rect class="bx" x="${b.x+26+ci*34}" y="${b.y+24+ri*28}" width="34" height="28"/>`+txt(c,b.x+26+ci*34+17,b.y+24+ri*28+18,4,'middle')})});continue}
+  if(h.t==='list'||h.t==='tuple'||h.t==='set'){
+   g+=`<text class="lbl" x="${b.x}" y="${b.y+12}">${h.t} · ${h.n} item${h.n===1?'':'s'}</text>`;
+   if(!h.items.length)g+=`<rect class="bx" x="${b.x}" y="${b.y+20}" width="${CW}" height="${CH}" rx="4"/><text class="lbl" x="${b.x+CW/2}" y="${b.y+40}" text-anchor="middle">empty</text>`;
+   const isTopList=frames.some(f=>f.vars.some(([,v])=>v.id===id));
+   h.items.forEach((it,i)=>{const cx=b.x+(i%PER)*CW,cy=b.y+20+Math.floor(i/PER)*(CH+34);
+    g+=`<rect class="bx" x="${cx}" y="${cy}" width="${CW}" height="${CH}"/>`;
+    if(it.t==='ref')arrow(cx+CW/2,cy+CH/2,it.id);else g+=txt(it,cx+CW/2,cy+20,4,'middle');
+    if(h.t!=='set')g+=`<text class="lbl" x="${cx+CW/2}" y="${cy+CH+13}" text-anchor="middle">${i}</text>`;
+    if(isTopList){const names=Object.keys(ptrs).filter(k=>ptrs[k]===i);if(names.length)g+=`<text class="ptr" x="${cx+CW/2}" y="${cy+CH+28}" text-anchor="middle">▲${esc(names.join(',').slice(0,7))}</text>`}});
+   continue}
+  const rows=h.t==='dict'?h.items:Object.entries(h.attrs);
+  g+=`<rect class="bx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8"/><rect class="hd" x="${b.x}" y="${b.y}" width="${b.w}" height="24" rx="8"/><text class="ttl" x="${b.x+10}" y="${b.y+17}">${esc(h.t==='dict'?'dict':h.cls)}</text>`;
+  if(!rows.length)g+=`<text class="lbl" x="${b.x+10}" y="${b.y+42}">empty</text>`;
+  rows.forEach(([k,v],i)=>{const ry=b.y+26+i*24;const kv=typeof k==='string'?{t:'txt',v:k}:k;
+   g+=`<line x1="${b.x}" x2="${b.x+b.w}" y1="${ry}" y2="${ry}" stroke="var(--line)"/>`+txt(kv,b.x+10,ry+16,8);
+   if(v.t==='ref')arrow(b.x+b.w-14,ry+12,v.id);else g+=txt(v,b.x+80,ry+16,9)})}
+ return`<svg class="mem" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Memory diagram"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>${g}${arrows}</svg>`}
+
+// ---------- charts ----------
+const SER=['--s1','--s2','--s3','--s4','--s5','--s6'];
+function numLists(st){const out=[];const heap=st.heap||{};
+ st.frames.forEach(f=>{for(const[k,v]of Object.entries(f.vars)){if(v.t!=='ref')continue;const h=heap[v.id];
+  if(h&&(h.t==='list'||h.t==='tuple')&&h.items.length>1&&h.items.every(x=>x.t==='num'&&isFinite(+x.v)))out.push({name:(f.name==='Global'?'':f.name+': ')+k,vals:h.items.map(x=>+x.v)})}});return out}
+function seriesData(){const S=trace.steps,m={};
+ S.forEach((st,i)=>{const seen={};st.frames.forEach(f=>{for(const[k,v]of Object.entries(f.vars)){if(v.t!=='num'||!isFinite(+v.v))continue;const nm=(f.name==='Global'||f.name==='main'?'':f.name+': ')+k;seen[nm]=+v.v}});
+  for(const nm in seen){(m[nm]=m[nm]||{name:nm,pts:new Array(S.length).fill(null)}).pts[i]=seen[nm]}});
+ return Object.values(m).map(s=>({...s,ch:new Set(s.pts.filter(x=>x!==null)).size})).filter(s=>s.ch>1).sort((a,b)=>b.ch-a.ch).slice(0,6)}
+let ro=null;
+function charts(st){
+ const lists=numLists(st);let h='<div class="chartwrap">';
+ if(lists.length){if(!lists.some(l=>l.name===barSel))barSel=lists[0].name;const L=lists.find(l=>l.name===barSel);
+  const top=st.frames[st.frames.length-1],g0=st.frames[0],ptr={};
+  for(const f of new Set([g0,top]))for(const[k,v]of Object.entries(f.vars))if(PTR.test(k)&&v.t==='num'&&/^-?\d+$/.test(v.v))(ptr[+v.v]=ptr[+v.v]||[]).push(k);
+  const mx=Math.max(...L.vals.map(Math.abs),1),showLab=L.vals.length<=24;
+  h+=`<div class="bar"><h2 style="font-size:16px">Bar chart of ${esc(L.name)}</h2><span class="sp"></span>${lists.length>1?`<select id="barSel" aria-label="List to chart">${lists.map(l=>`<option ${l.name===barSel?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`:''}</div>
+  <div class="legend"><span><i style="background:var(--s1)"></i>value</span><span><i style="background:var(--s2)"></i>position pointed to by a loop/index variable</span></div>
+  <div class="bars">${L.vals.map((v,i)=>`<div class="bcol ${ptr[i]?'on':''} ${v<0?'neg':''}" title="[${i}] = ${v}${ptr[i]?' · '+esc(ptr[i].join(', ')):''}"><i style="height:${Math.abs(v)/mx*100}%"></i></div>`).join('')}</div>
+  ${showLab?`<div class="blab">${L.vals.map(v=>`<span>${esc(String(v))}</span>`).join('')}</div><div class="blab p">${L.vals.map((_,i)=>`<span>${ptr[i]?'▲'+esc(ptr[i].join(',')):''}</span>`).join('')}</div>`:''}`}
+ const ser=seriesData();
+ if(ser.length){h+=`<h2 style="font-size:16px;margin-top:8px">Number variables over time</h2><div class="keys">${ser.map((s,i)=>`<button aria-pressed="${!lineOff[s.name]}" data-s="${esc(s.name)}"><i style="background:var(${SER[i]})"></i>${esc(s.name)}</button>`).join('')}</div>
+  <div class="fig" id="lfig"><svg id="lsvg"></svg><div class="tip" id="tip"></div></div><p class="note">The vertical line is the current step. Tap a name to hide or show it. All lines share one scale.</p>`}
+ if(!lists.length&&!ser.length)h+='<p class="note">No number lists or changing number variables yet. Step forward, or try the Bubble sort example.</p>';
+ h+='</div>';$('chart').innerHTML=h;
+ const bs=$('barSel');if(bs)bs.onchange=e=>{barSel=e.target.value;charts(st)};
+ $('chart').querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{lineOff[b.dataset.s]=!lineOff[b.dataset.s];charts(st)});
+ if(ser.length){const svg=$('lsvg'),fig=$('lfig');const draw=()=>drawLines(svg,ser);if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(fig);
+  fig.onmousemove=e=>{const r=fig.getBoundingClientRect(),N=trace.steps.length;const i=Math.round((e.clientX-r.left-40)/(r.width-56)*(N-1));if(i<0||i>=N)return;
+   const tip=$('tip');tip.style.display='block';tip.innerHTML=`<b>Step ${i}</b><br>`+ser.filter(s=>!lineOff[s.name]&&s.pts[i]!==null).map(s=>`${esc(s.name)}: ${s.pts[i]}`).join('<br>');
+   tip.style.left=Math.min(e.clientX-r.left+12,r.width-140)+'px';tip.style.top='8px'};
+  fig.onmouseleave=()=>{$('tip').style.display='none'}}}
+function drawLines(svg,ser){const W=svg.clientWidth,H=svg.clientHeight,N=trace.steps.length;if(!W)return;
+ const on=ser.map((s,i)=>({...s,c:SER[i]})).filter(s=>!lineOff[s.name]);const vals=on.flatMap(s=>s.pts.filter(x=>x!==null));
+ let lo=Math.min(0,...vals),hi=Math.max(1,...vals);if(hi===lo)hi=lo+1;const L=40,R=16,T=10,B=22;
+ const X=i=>L+(N<=1?0:i/(N-1))*(W-L-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+ let s='';const ticks=W<520?2:4;
+ for(let k=0;k<=ticks;k++){const v=lo+(hi-lo)*k/ticks,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${+v.toFixed(2)}</text>`}
+ s+=`<text x="${L}" y="${H-6}">step 0</text><text x="${W-R}" y="${H-6}" text-anchor="end">step ${N-1}</text>`;
+ const cx=X(Math.min(cur,N-1));s+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+ for(const se of on){let d='',pen=false;se.pts.forEach((v,i)=>{if(i>cur||v===null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' ';pen=true});
+  s+=`<path d="${d}" fill="none" stroke="var(${se.c})" stroke-width="2" stroke-linejoin="round"/>`;
+  let li=-1;for(let i=Math.min(cur,N-1);i>=0;i--)if(se.pts[i]!==null){li=i;break}
+  if(li>=0)s+=`<circle cx="${X(li)}" cy="${Y(se.pts[li])}" r="4" fill="var(${se.c})" stroke="var(--card)" stroke-width="2"/>`}
+ svg.innerHTML=s}
+
+
+// ================= show one step =================
+function show(){
+ const S=trace.steps,N=S.length,end=cur>=N,E=trace.err;
+ const st=end?S[N-1]:S[cur],prevSt=cur>0?S[cur-1]:null;
+ const r=$('rng');r.value=cur;r.style.setProperty('--p',(N?cur/N*100:0)+'%');
+ $('count').textContent=`${cur} / ${N}`;
+ const lines=code.value.split('\n');
+ const nextLn=!end&&st&&st.ev==='line'?st.line:-1,prevLn=prevSt?prevSt.line:-1,errLn=(end||!N)&&E?E.line:-1;
+ $('view').innerHTML=lines.map((l,i)=>{const n=i+1;const c=n===errLn?'err':n===nextLn?'next':n===prevLn?'prev':'';return`<div class="ln ${c}" id="L${n}"><span class="n">${n}</span><span>${hl(l)||' '}</span></div>`}).join('');
+ const t=$('L'+(errLn>0?errLn:nextLn>0?nextLn:prevLn));if(t){const v=$('view'),top=t.offsetTop-v.offsetTop;if(top<v.scrollTop+20||top>v.scrollTop+v.clientHeight-40)v.scrollTop=top-v.clientHeight/3}
+ if(st){
+  if(tab==='pic')$('pic').innerHTML=picture(st,end?null:prevSt);
+  if(tab==='chart')charts(st);
+  if(tab==='list'){const fr=st.frames,pf=prevSt?prevSt.frames:[];
+   $('list').innerHTML='<div class="frames">'+fr.map((f,fi)=>{const old=(pf.find(p=>p.name===f.name)||{vars:{}}).vars;const ks=Object.keys(f.vars);
+    return`<div class="frame ${fi===fr.length-1?'top':''}"><h3>${f.name==='Global'?'Main program':'Inside '+esc(f.name)+'()'}</h3>${ks.length?ks.map(k=>`<div class="var ${prevSt&&key(old[k])!==key(f.vars[k])?'chg':''}"><span class="nm">${esc(k)}</span><span>${val(f.vars[k],st.heap||{})}</span></div>`).join(''):'<span class="tag">no variables yet</span>'}</div>`}).join('')+'</div>'}}
+ else['pic','chart','list'].forEach(id=>$(id).innerHTML='<div class="empty"><b>Nothing ran</b><span>The program stopped before the first line. See the error under Output.</span></div>');
+ $('out').textContent=end?trace.out:(st?st.out:'');
+ const ni=end?trace.images.length:(st?st.imgs||0:0);
+ $('imgs').innerHTML=trace.images.slice(0,ni).map((b,i)=>`<img alt="Graph ${i+1} drawn by your program" src="data:image/png;base64,${b.replace(/[^A-Za-z0-9+/=]/g,'')}">`).join('');
+ let say='';
+ if(!N&&E)say=`<b>${esc(E.type)}</b> on line ${E.line}. Your code couldn't start. Read the red box below.`;
+ else if(end)say=(E?`Stopped by <b>${esc(E.type)}</b> on line ${E.line}. The red box below explains it.`:`Finished! Everything ran without errors.${trace.images.length?' Your graph is under Output.':''}`)+(N?'<br><button class="chip primary" id="replay" style="margin-top:8px">Watch it step by step</button>':'');
+ else if(st.ev==='return')say=`<code>${esc(st.fn==='<module>'?'program':st.fn+'()')}</code> is done${st.fn!=='<module>'?' and hands back '+val(st.ret,st.heap||{}):''}.`;
+ else{const tl=(lines[st.line-1]||'').trim();say=`Next up, line ${st.line}: <code>${esc(tl.length>60?tl.slice(0,59)+'…':tl)}</code>`;
+  if(st.note)say+=`<br><span class="tag">${esc(st.note)}</span>`;
+  else if(prevSt){const top=st.frames[st.frames.length-1],ptop=top&&prevSt.frames.find(p=>p.name===top.name);const ch=[];
+   if(top&&ptop){for(const k in top.vars){if(top.vars[k].t==='fn')continue;if(!(k in ptop.vars))ch.push(`new box <code>${esc(k)}</code>`);else if(key(ptop.vars[k])!==key(top.vars[k]))ch.push(`<code>${esc(k)}</code> changed`)}}
+   else if(top&&top.name!=='Global')ch.push(`jumped into <code>${esc(top.name)}()</code>`);
+   if(ch.length)say+=`<br><span class="tag">Just now: ${ch.slice(0,4).join(', ')}</span>`}}
+ $('say').innerHTML=say;const rp=$('replay');if(rp)rp.onclick=()=>{stop();go(0);$('next').focus({preventScroll:true})};
+ $('err').innerHTML=E&&(end||!N)?`<div class="errbox"><b>${esc(E.type)}</b> on line ${E.line}: ${esc(E.msg)}<p>${esc(E.explain||ERRORS[E.type]||'Look at the values on that line. Ask the coach if you\'re stuck.')}</p><p><button class="chip" id="errAsk" data-needs-ai>Help me fix this</button></p></div>`:'';
+ const ea=$('errAsk');if(ea){ea.disabled=AI.mode==='none';ea.onclick=()=>{selectTab('coach');ask('Why do I get this error? Help me find and fix it myself.')}}}
+function go(n){if(!trace)return;cur=Math.max(0,Math.min(trace.steps.length,n));show()}
+$('rng').oninput=e=>{stop();go(+e.target.value)};
+$('first').onclick=()=>{stop();go(0)};$('last').onclick=()=>{stop();go(1e9)};
+$('prev').onclick=()=>{stop();go(cur-1)};$('next').onclick=()=>{stop();go(cur+1)};
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Play'}}
+$('play').onclick=()=>{if(!trace)return;if(timer)return stop();if(cur>=trace.steps.length)go(0);$('play').textContent='Pause';
+ timer=setInterval(()=>{if(cur>=trace.steps.length)return stop();go(cur+1)},RM?1200:650)};
+document.addEventListener('keydown',e=>{if(!trace||/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)||!$('settings').hidden)return;
+ if(e.key==='ArrowRight'){stop();go(cur+1)}else if(e.key==='ArrowLeft'){stop();go(cur-1)}});
+
+// ================= tabs =================
+function selectTab(t){tab=t;const g=['pic','chart','list'].includes(t)?'pic':t;document.querySelectorAll('.dock nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===g));document.querySelectorAll('.tabs [data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t));
+ ['lesson','coach','practice','pic','chart','list'].forEach(id=>$(id).hidden=id!==t);if(trace&&['pic','chart','list'].includes(t))show()}
+document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+
+// ================= lesson: "solve it with me" =================
+let lesson=null,lShot=null,lShotURL='';try{lesson=JSON.parse(store.get('csc-lesson2')||'null')}catch(e){}
+const saveLesson=()=>store.set('csc-lesson2',lesson?JSON.stringify(lesson):null);
+function md(s){let h=esc(s);h=h.replace(/```[a-zA-Z+#]*\n?([\s\S]*?)```/g,(_,c)=>`<pre class="mini">${c.replace(/\n$/,'')}</pre>`);
+ h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+ return h.split(/(<pre[\s\S]*?<\/pre>)/).map(p=>p.startsWith('<pre')?p:p.replace(/\n/g,'<br>')).join('')}
+function renderLesson(){const el=$('lesson');const keepTxt=$('lText')?$('lText').value:'';
+ if(!lesson){el.innerHTML=`<div class="drop" id="drop">
+  <svg class="art" viewBox="0 0 120 86" aria-hidden="true"><rect x="14" y="10" width="72" height="58" rx="8" fill="var(--surface)" stroke="var(--blue)" stroke-width="2.5"/><path d="M24 26h40M24 36h52M24 46h30" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="58" r="18" fill="var(--blue)"/><path d="M85 58.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="76" r="5" fill="var(--amber)"/></svg>
+  <h3>Drop a screenshot of your problem</h3><p>From a book, your teacher, a contest site or your compiler. I'll break it into small steps and teach you each one.</p>
+  <label class="filebtn"><svg class="ic"><use href="#i-cam"/></svg>Choose screenshot<input type="file" id="lImg" accept="image/*" hidden></label>
+  <p class="note" style="margin:10px 0 0">or press Ctrl+V to paste one</p>
+  <div class="thumb" id="lThumb" ${lShot?'':'hidden'}>${lShot?`<img alt="Your problem screenshot" src="${lShotURL}"><button class="ghost" id="lRm">Remove</button>`:''}</div></div>
+  <div class="or">or type the problem</div>
+  <textarea class="ta" id="lText" placeholder="Example: Read a number N and print the sum of its digits."></textarea>
+  <div class="row" style="margin-top:12px"><span class="note">The lesson uses the language in your screenshot, or the one picked in the editor.</span><span class="sp"></span><button class="primary btn" id="lStart" data-needs-ai ${AI.mode==='none'?'disabled':''}><svg class="ic"><use href="#i-steps"/></svg>Start lesson</button></div>
+  <p class="note" id="lMsg" style="margin-top:8px"></p>`;
+  $('lImg').onchange=e=>{setLShot(e.target.files[0]);e.target.value=''};
+  const d=$('drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');setLShot(e.dataTransfer.files[0])};
+  if($('lRm'))$('lRm').onclick=()=>{lShot=null;renderLesson()};
+  $('lText').value=keepTxt;$('lStart').onclick=startLesson;return}
+ const n=lesson.steps.length,k=lesson.cur;
+ const track='<div class="track" aria-label="Lesson progress">'+lesson.steps.map((_,i)=>`${i?`<i class="${i<=k?'on':''}"></i>`:''}<b class="${i<k?'done':i===k?'cur':''}">${i<k?'✓':i+1}</b>`).join('')+'</div>';
+ let body='';
+ if(k>=n){body=`<div class="done"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="var(--greenSoft)"/><circle cx="42" cy="42" r="26" fill="var(--green)"/><path d="M30 43l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h3>You solved it yourself!</h3><p class="note">Every line in the editor is yours.</p>${lesson.learned&&lesson.learned.length?`<ul>${lesson.learned.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <div class="row" style="justify-content:center"><button class="primary btn" id="lRun"><svg class="ic"><use href="#i-play"/></svg>Run it and watch</button><button id="lNew">New lesson</button></div></div>`}
+ else{const s=lesson.steps[k],fb=lesson.fb;
+  body=`<div class="stepcard"><p class="eyebrow">Step ${k+1} of ${n}</p><h3>${esc(s.goal)}</h3>
+  <div class="explain"><h4><svg class="ic"><use href="#i-bulb"/></svg>Understand it first</h4>${md(s.explain||'')}${s.example?`<pre class="mini">${esc(s.example)}</pre><p class="tag" style="margin-top:6px">A tiny example of the idea, not your answer.</p>`:''}
+   <button class="linkbtn" id="lSimpler" data-needs-ai>Explain it more simply</button></div>
+  <div class="turn"><h4><svg class="ic"><use href="#i-pen"/></svg>Your turn</h4><p>${esc(s.task||'Write this part in the editor.')}</p></div>
+  ${fb?`<div class="fb ${fb.kind}">${fb.kind==='good'?'<b class="t">Nice, step done!</b>':fb.kind==='hint'?'<b class="t">Hint</b>':'<b class="t">Almost. Let\'s fix it.</b>'}${md(fb.text)}${fb.code?`<p style="margin-top:8px"><b>What your code does:</b></p>${md(fb.code)}`:''}</div>`:''}
+  <div class="row" style="margin-top:14px">${fb&&fb.kind==='good'?`<button class="primary btn" id="lNext">${k+1<n?'Next step ›':'Finish lesson'}</button>`:`<button class="primary btn" id="lCheck" data-needs-ai><svg class="ic"><use href="#i-check"/></svg>Check my code</button><button id="lStuck" data-needs-ai>I'm stuck</button>`}<span class="sp"></span><span class="tag" id="lBusy"></span></div></div>`}
+ el.innerHTML=`<div class="row"><div><p class="eyebrow">Lesson · ${esc(LNAME[lesson.language]||'')}</p><h3>${esc(lesson.title)}</h3></div><span class="sp"></span><button class="ghost" id="lEnd">${k>=n?'Close':'End lesson'}</button></div>${track}
+  <details class="prob"><summary>The problem</summary><p>${esc(lesson.problem)}</p></details>${body}`;
+ $('lEnd').onclick=()=>{lesson=null;saveLesson();renderLesson()};
+ if(k>=n){$('lRun').onclick=()=>$('run').click();$('lNew').onclick=()=>{lesson=null;saveLesson();renderLesson()};return}
+ if($('lNext'))$('lNext').onclick=()=>{lesson.cur++;lesson.fb=null;saveLesson();renderLesson();$('lesson').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})};
+ if($('lCheck')){$('lCheck').onclick=checkStep;$('lStuck').onclick=stuck}
+ $('lSimpler').onclick=simpler;
+ for(const b of el.querySelectorAll('[data-needs-ai]'))b.disabled=AI.mode==='none'||busyL}
+let busyL=false;
+function setLShot(f){if(!f||!/^image\//.test(f.type))return;if(lShotURL)URL.revokeObjectURL(lShotURL);lShot=f;lShotURL=URL.createObjectURL(f);renderLesson()}
+function lMsg(t){const m=$('lMsg')||$('lBusy');if(m)m.innerHTML=t}
+async function startLesson(){
+ if(busyL)return;const typed=($('lText').value||'').trim();
+ if(!lShot&&typed.length<10){lMsg('Add a screenshot or type the problem first.');return}
+ busyL=true;$('lStart').disabled=true;lMsg('Reading your problem and planning the lesson '+THINK);
+ const prompt=`You are a kind, patient programming teacher. ${AUDIENCE}
+Build a lesson so the student solves this problem THEMSELVES, writing every line of logic on their own.
+${lShot?'The attached screenshot shows the problem (and maybe their compiler or code).':''}${typed?'\nThe student wrote: '+typed:''}
+Programming language: the one visible in the screenshot's code or compiler if there is one; otherwise ${lang==='other'?'C':LNAME[lang]}.
+Language for all text fields: ${LANG_RULE()}
+Return ONLY JSON:
+{"language":"one of ${LANGS.map(l=>l[0]).join(', ')}","title":"short title","problem":"the problem restated simply, with input/output format and one example if given",
+"starter":"skeleton code only: needed includes/imports, the main function if the language needs one, and one comment per step like '// Step 1: ...'. NO solution logic.",
+"steps":[{"goal":"short title of this step","explain":"teach the idea behind this step BEFORE they write it: 2-4 short sentences with an everyday analogy","example":"a tiny 1-4 line code example of the same idea on DIFFERENT data, so it is not the answer (or empty)","task":"exactly what to write now, in words, without giving the code"}],
+"learned":["3-4 short points the student learned"]}
+Use 3 to 7 small steps in order (e.g. read the input, make a variable, write the loop, add the condition, print the answer).`;
+ try{const r=await ai(prompt,{images:lShot?[await shrink(lShot)]:[],tier:'complex',max:6000});const j=parseJSON(r.text);
+  if(!Array.isArray(j.steps)||!j.steps.length)throw{code:'parse'};
+  const L=LANGS.some(([k])=>k===j.language)?j.language:lang;
+  lesson={title:String(j.title||'Your problem'),problem:String(j.problem||''),language:L,steps:j.steps.slice(0,8).map(s=>({goal:String(s.goal||''),explain:String(s.explain||''),example:String(s.example||''),task:String(s.task||'')})),learned:(j.learned||[]).slice(0,5).map(String),cur:0,fb:null};
+  saveLesson();setLang(L,true);setCode(String(j.starter||''),'');lShot=null;busyL=false;renderLesson();code.focus({preventScroll:true})}
+ catch(e){busyL=false;renderLesson();lMsg(e&&e.code==='parse'?'I couldn\'t turn that into a lesson. Try a clearer screenshot, or type the problem.':aiErr(e))}}
+async function checkStep(){if(!lesson||busyL)return;const k=lesson.cur,s=lesson.steps[k];busyL=true;renderLesson();lMsg('Checking '+THINK);
+ const prompt=`You are checking ONE step of a beginner's guided lesson. ${AUDIENCE}
+Problem: ${lesson.problem}
+All steps: ${lesson.steps.map((x,i)=>(i+1)+'. '+x.goal).join(' | ')}
+Step to check: ${k+1}. ${s.goal} — task: ${s.task}
+Language: ${LNAME[lesson.language]}
+Student's code:
+${numbered()}
+Is step ${k+1} done correctly now? Earlier steps should be there, later steps may be missing, ignore style. Watch for syntax mistakes in the new lines.
+Language for text: ${LANG_RULE()}
+Return ONLY JSON: {"ok":true or false,"feedback":"2-3 short sentences. If ok: praise one specific thing. If not: say which line and what is wrong, and give a hint. Never write the step's code for them.","what_it_does":"only if ok: explain the student's new lines one by one in very simple words, as a short list"}`;
+ try{const r=await ai(prompt,{tier:'complex',max:1500});const j=parseJSON(r.text);
+  lesson.fb=j.ok?{kind:'good',text:String(j.feedback||''),code:String(j.what_it_does||'')}:{kind:'try',text:String(j.feedback||'')};saveLesson()}
+ catch(e){lesson.fb={kind:'try',text:aiErr(e)}}
+ busyL=false;renderLesson()}
+async function stuck(){if(!lesson||busyL)return;const k=lesson.cur,s=lesson.steps[k];busyL=true;renderLesson();lMsg('Thinking of a hint '+THINK);
+ try{const r=await ai(`${AUDIENCE} A student is stuck on step ${k+1} of a lesson: "${s.goal}" (${s.task}). Problem: ${lesson.problem}. Language: ${LNAME[lesson.language]}.
+Their code now:\n${numbered()}\nGive ONE small next hint (2-3 sentences). You may show a single line pattern with different variable names, but not the answer. ${LANG_RULE()}`,{max:600});
+  lesson.fb={kind:'hint',text:r.text};saveLesson()}catch(e){lesson.fb={kind:'try',text:aiErr(e)}}
+ busyL=false;renderLesson()}
+async function simpler(){if(!lesson||busyL)return;const s=lesson.steps[lesson.cur];busyL=true;renderLesson();lMsg('Making it simpler '+THINK);
+ try{const r=await ai(`${AUDIENCE} Re-explain this idea much more simply, like to a younger student, with a new everyday analogy. 3-4 short sentences, no solution code. Idea: "${s.goal}". Previous explanation: ${s.explain}. ${LANG_RULE()}`,{max:600});
+  s.explain=r.text;saveLesson()}catch(e){lesson.fb={kind:'try',text:aiErr(e)}}
+ busyL=false;renderLesson()}
+
+// ================= coach chat =================
+let history=[],cShot=null,cShotURL='',chatBusy=false;
+function addMsg(who,html){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
+function context(){
+ let c=`LANGUAGE: ${LNAME[lang]}\nSTUDENT'S CODE:\n${numbered()}\n`;
+ if(trace){const E=trace.err;c+=`\nLAST RUN${trace.ai?' (AI-simulated)':''}: ${trace.steps.length} steps. ${E?`Error ${E.type} on line ${E.line}: ${E.msg}`:'No error.'}\nOUTPUT:\n${String(trace.out).slice(-1200)||'(none)'}\n`;
+  const st=trace.steps[Math.min(cur,trace.steps.length-1)];
+  if(st){const flat=st.frames.map(f=>f.name+': '+Object.entries(f.vars).filter(([,v])=>v.t!=='fn').map(([k,v])=>k+'='+(v.t==='ref'?JSON.stringify((st.heap||{})[v.id]).slice(0,200):v.v)).join(', ')).join(' | ');
+   c+=`\nCURRENT STEP ${cur} of ${trace.steps.length}: about to run line ${st.line}. Variables: ${flat.slice(0,1800)}\n`}}
+ else c+='\nThe code has not been run yet.\n';
+ if(lesson&&lesson.cur<lesson.steps.length)c+=`\nGUIDED LESSON (student solves it themselves, never give the full solution): ${lesson.problem}\nCurrent step ${lesson.cur+1}: ${lesson.steps[lesson.cur].goal}\n`;
+ return c}
+const RULES=`You are a friendly, patient programming coach. ${AUDIENCE}
+Teach, don't just solve: guide one small step at a time, point to exact line numbers, and ask one guiding question when useful.
+Do NOT write the full solution unless the student explicitly asks for the solution; tiny 1-3 line snippets are fine.
+For an error: say what it means in plain words, why it happened on that line (use the variable values), and what to check.
+If a screenshot is attached, first say in one sentence what you see, then teach. Trust the screenshot if it differs from the editor.
+Keep answers under 150 words unless showing a requested solution. Use markdown code blocks for code.`;
+async function ask(text){text=String(text||'').trim();if(!text||chatBusy)return;
+ if(AI.mode==='none'){addMsg('ai',esc(aiErr({code:'no_ai'})));return}
+ chatBusy=true;$('send').disabled=true;$('q').value='';
+ const img=cShot,url=cShotURL;cShot=null;$('cAttach').hidden=true;
+ addMsg('me',(img?`<img alt="Your screenshot" src="${url}">`:'')+esc(text));const a=addMsg('ai',THINK);
+ const msgs=[...history,{role:'user',content:`${RULES}\n${LANG_RULE()}\n\n${context()}\nSTUDENT ASKS: ${text}`}];
+ try{const r=await ai(msgs,{images:img?[await shrink(img)]:[],max:1500,onText:({text})=>{a.innerHTML=md(text);$('chat').scrollTop=1e9}});
+  a.innerHTML=md(r.text);history.push({role:'user',content:(img?'[shared a screenshot] ':'')+text},{role:'assistant',content:r.text});history=history.slice(-12)}
+ catch(e){a.innerHTML=esc(aiErr(e))}
+ chatBusy=false;$('send').disabled=false}
+function setCShot(f){if(!f||!/^image\//.test(f.type))return;if(cShotURL)URL.revokeObjectURL(cShotURL);cShot=f;cShotURL=URL.createObjectURL(f);
+ $('cAttach').hidden=false;$('cAttach').innerHTML=`<img alt="Attached screenshot" src="${cShotURL}"><span>Screenshot attached</span><button class="ghost chip" id="cRm">Remove</button>`;$('cRm').onclick=()=>{cShot=null;$('cAttach').hidden=true};
+ if(!$('q').value.trim())$('q').value='What is wrong here? Teach me how to fix it step by step.';$('q').focus()}
+$('cImg').onchange=e=>{setCShot(e.target.files[0]);e.target.value=''};
+$('send').onclick=()=>ask($('q').value);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('q').value)}});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.q)ask(b.dataset.q)});
+addMsg('ai','Hi! I\'m your coach. Ask me anything about your code, or attach a screenshot of an error. I\'ll guide you one step at a time instead of just giving answers.');
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();const f=it.getAsFile();
+ if(tab==='coach')setCShot(f);else{if(lesson){selectTab('coach');setCShot(f)}else{selectTab('lesson');setLShot(f)}}});
+
+// ================= practice =================
+let pIdx=0,hintsShown=0;
+function starter(p){if(lang==='python')return p.start;const c=HASH_COMMENT.includes(lang)?'#':'//';
+ if(lang==='javascript'||lang==='typescript')return`${c} ${p.text}\nfunction ${p.fn}(${p.arg}) {\n    // your code here\n}\n\nconsole.log(${p.fn}(${p.ex}));\n`;
+ return`${c} ${p.text}\n${c} Write a function named ${p.fn}, then call it with ${p.ex} and print the result.\n\n`}
+function renderPractice(){const p=PROBLEMS[pIdx];
+ $('practice').innerHTML=`<div class="row"><h2>Quick practice</h2><span class="sp"></span><select id="pick" aria-label="Choose a practice problem">${PROBLEMS.map((x,i)=>`<option value="${i}" ${i===pIdx?'selected':''}>${i+1}. ${esc(x.title)}</option>`).join('')}</select></div>
+ <div class="pcard"><p><b>${esc(p.title)}</b></p><p>${esc(p.text)}</p>${p.hints.slice(0,hintsShown).map((h,i)=>`<div class="hintx"><b>Hint ${i+1}.</b> ${esc(h)}</div>`).join('')}</div>
+ <div class="row"><button id="startP">Load starter code</button><button id="hint" ${hintsShown>=p.hints.length?'disabled':''}>${hintsShown<p.hints.length?`Hint (${hintsShown}/${p.hints.length})`:'No more hints'}</button><span class="sp"></span><button class="primary" id="check">Check my solution</button></div>
+ <div id="results"></div>`;
+ $('pick').onchange=e=>{pIdx=+e.target.value;hintsShown=0;renderPractice()};
+ $('startP').onclick=()=>setCode(starter(PROBLEMS[pIdx]),'');
+ $('hint').onclick=()=>{hintsShown++;renderPractice()};$('check').onclick=checkPractice}
+function showResults(r){if(r.error){$('results').innerHTML=`<div class="errbox"><b>Couldn't test it.</b> ${esc(r.error)}</div>`;return}
+ const R=r.results||[],pass=R.filter(x=>x.ok).length;
+ $('results').innerHTML=`<p class="${pass===R.length?'ok':'bad'}" style="margin:12px 0 0">${pass===R.length?'All tests pass. Great work!':`${pass} of ${R.length} tests pass. Press Run to see why one fails.`}</p>
+ <table class="stack"><thead><tr><th>Input</th><th>Expected</th><th>You got</th><th></th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(x.args)}</td><td>${esc(x.exp)}</td><td>${esc(x.got)}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'pass':'fail'}</td></tr>`).join('')}</tbody></table>`}
+async function checkPractice(){const p=PROBLEMS[pIdx];
+ if(lang==='python'){if(!py)return;py.globals.set('SRC',code.value);py.globals.set('FN',p.fn);py.globals.set('CASES',JSON.stringify(p.cases));return showResults(JSON.parse(py.runPython('__test(SRC, FN, CASES)')))}
+ if(AI.mode==='none'){$('results').innerHTML=`<p class="note">${esc(aiErr({code:'no_ai'}))}</p>`;return}
+ $('check').disabled=true;$('results').innerHTML=`<p class="note">Checking ${THINK}</p>`;
+ try{const r=await ai(`You are a strict ${LNAME[lang]} grader. Task: ${p.text}
+Mentally compile and run the student's function on each test case exactly as the real language would. If it doesn't compile, return {"error":"short compiler message and line"}.
+Test cases as [arguments, expected]: ${JSON.stringify(p.cases)}
+Return ONLY JSON: {"results":[{"args":"input as written","exp":"expected","got":"what the code actually returns, or the error","ok":true or false}]}
+
+CODE:
+${numbered()}`,{tier:'complex',max:2000});showResults(parseJSON(r.text))}
+ catch(e){$('results').innerHTML=`<p class="note">${esc(aiErr(e))}</p>`}
+ $('check').disabled=false}
+
+// ================= radial menu, dock & mascot =================
+const dock=$('dock');
+function setDock(open){dock.classList.toggle('open',open);$('fab').setAttribute('aria-expanded',open);$('dockScrim').hidden=!open;
+ dock.querySelectorAll('.orb').forEach(o=>o.tabIndex=open?0:-1);if(open)dock.querySelector('.orb').focus({preventScroll:true})}
+setDock(false);
+$('fab').onclick=()=>setDock(!dock.classList.contains('open'));
+$('dockScrim').onclick=()=>setDock(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dock.classList.contains('open')){setDock(false);$('fab').focus()}});
+const tabCard=document.querySelector('.tabcard');
+const showCard=el=>el.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});
+dock.querySelectorAll('.orb').forEach(o=>o.onclick=()=>{const a=o.dataset.act;setDock(false);
+ if(a==='run'){$('run').click();showCard(document.querySelector('.work'))}
+ else if(a==='snap'){if(lesson){selectTab('coach');$('cImg').click()}else{selectTab('lesson');const f=$('lImg');if(f)f.click()}}
+ else if(a==='hint'){selectTab('coach');showCard(tabCard);ask(lesson&&lesson.cur<lesson.steps.length?`I'm stuck on step ${lesson.cur+1}: "${lesson.steps[lesson.cur].goal}". Give me one small hint, not the code.`:'Give me one small hint for what to do next. Don\'t give the full answer.')}
+ else if(a==='step'){if(trace){stop();go(0);showCard($('rng').closest('.card'));$('next').focus({preventScroll:true})}else{$('status').textContent='Press Run first, then you can watch it step by step.';showCard(document.querySelector('.work'))}}});
+dock.querySelectorAll('nav [data-go]').forEach(b=>b.onclick=()=>{selectTab(b.dataset.go);showCard(tabCard)});
+// ---- lamp cord: drag it like a real rope, let go and it springs back; each pull switches the lights
+{
+const svg=$('mascot').querySelector('svg'),cord=$('cord'),hd=$('handle'),root=document.documentElement;
+const A={x:232,y:112},L=58,R={x:232,y:170},MAXD=L+80;
+let P={...R},V={x:0,y:0},drag=false,pull=0,moved=0,raf=0,last=0,downAt=0,prevPtr=null;
+function setLights(on,save=true){root.classList.toggle('lights',on);hd.setAttribute('aria-checked',on);$('pullTxt').textContent=(on?'On':'Off')+' · pull the cord';if(save)store.set('csc-lights',on?'1':null)}
+setLights(store.get('csc-lights')==='1',false);
+function draw(){const dx=P.x-A.x,dy=P.y-A.y,d=Math.hypot(dx,dy)||1;
+ const slack=Math.sqrt(Math.max(0,L*L-d*d));const side=(V.x>2?-1:V.x<-2?1:(dx>=0?1:-1));
+ const nx=-dy/d,ny=dx/d,bend=Math.min(34,slack*.55+Math.min(18,Math.abs(V.x)*.02));
+ const cx=(A.x+P.x)/2+nx*bend*side,cy=(A.y+P.y)/2+ny*bend*side+slack*.25;
+ cord.setAttribute('d',`M${A.x} ${A.y} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${P.x.toFixed(1)} ${P.y.toFixed(1)}`);
+ const ang=Math.atan2(P.x-cx,P.y-cy)*180/Math.PI;hd.setAttribute('transform',`translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) rotate(${(-ang).toFixed(1)})`)}
+function tick(t){const dt=Math.min(.032,(t-(last||t))/1000||.016);last=t;
+ if(!drag){const k=140,c=5.5;V.x+=(-k*(P.x-R.x)-c*V.x)*dt;V.y+=(-k*(P.y-R.y)-c*V.y)*dt;P.x+=V.x*dt;P.y+=V.y*dt;
+  if(Math.abs(P.x-R.x)<.15&&Math.abs(P.y-R.y)<.15&&Math.abs(V.x)<2&&Math.abs(V.y)<2){P={...R};V={x:0,y:0};draw();raf=0;last=0;return}}
+ draw();raf=requestAnimationFrame(tick)}
+const kick=()=>{if(RM){P={...R};V={x:0,y:0};draw();return}if(!raf){last=0;raf=requestAnimationFrame(tick)}};
+function toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+hd.addEventListener('pointerdown',e=>{e.preventDefault();try{hd.setPointerCapture(e.pointerId)}catch(_){}drag=true;pull=0;moved=0;downAt=performance.now();prevPtr={...toSvg(e),t:downAt};kick()});
+hd.addEventListener('pointermove',e=>{if(!drag)return;const q=toSvg(e),now=performance.now();
+ let dx=q.x-A.x,dy=q.y-A.y;const d=Math.hypot(dx,dy);if(d>MAXD){dx*=MAXD/d;dy*=MAXD/d}
+ const nx=A.x+dx,ny=A.y+dy,dtp=Math.max(8,now-prevPtr.t)/1000;V={x:(nx-P.x)/dtp,y:(ny-P.y)/dtp};
+ moved+=Math.hypot(nx-P.x,ny-P.y);P={x:nx,y:ny};pull=Math.max(pull,P.y-R.y);prevPtr={...q,t:now}});
+function release(){if(!drag)return;drag=false;
+ const click=moved<6&&performance.now()-downAt<350;
+ if(click){V.y+=520;setLights(!root.classList.contains('lights'))}else if(pull>26)setLights(!root.classList.contains('lights'));
+ V.x=Math.max(-900,Math.min(900,V.x));V.y=Math.max(-900,Math.min(900,V.y));kick()}
+hd.addEventListener('pointerup',release);hd.addEventListener('pointercancel',release);
+hd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();V.y+=560;V.x+=(Math.random()-.5)*160;setLights(!root.classList.contains('lights'));kick()}});
+draw();
+}
+
+// ================= start =================
+emptyWatch();renderLesson();
+setLang(LANGS.some(([k])=>k===store.get('csc-lang'))?store.get('csc-lang'):'python');
+initAI().then(()=>{renderLesson();if((AI.mode==='claude'&&!AI.granted)||AI.mode==='none')showWelcome()});
+}
+</script>
+</body>
+</html>
